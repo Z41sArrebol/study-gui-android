@@ -33,23 +33,59 @@ const minutes = Array.from({ length: 60 }, (_, index) => String(index).padStart(
 
 function Reel({ values, selected, onSelect, label }: { values: string[]; selected: string; onSelect: (value: string) => void; label: string }) {
   const list = useRef<HTMLDivElement>(null);
-  const frame = useRef(0);
-  const current = useRef(selected);
-  current.current = selected;
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragging = useRef(false);
+  const selection = useRef({ selected, onSelect });
+  selection.current = { selected, onSelect };
+
   useEffect(() => {
     const index = values.indexOf(selected);
-    if (list.current && index >= 0) list.current.scrollTop = index * 40;
+    if (!dragging.current && list.current && index >= 0 && Math.abs(list.current.scrollTop - index * 40) > 1) {
+      list.current.scrollTo({ top: index * 40, behavior: 'instant' });
+    }
   }, [selected, values]);
+  useEffect(() => () => {
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+  }, []);
+
   function settle() {
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      if (!list.current) return;
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => {
+      if (!list.current || dragging.current) return;
       const index = Math.max(0, Math.min(values.length - 1, Math.round(list.current.scrollTop / 40)));
       list.current.scrollTo({ top: index * 40, behavior: 'smooth' });
-      if (values[index] !== current.current) onSelect(values[index]);
-    });
+      if (values[index] !== selection.current.selected) selection.current.onSelect(values[index]);
+    }, 120);
   }
-  return <div className="time-reel" aria-label={label} ref={list} onScroll={settle}>{values.map(value => <button type="button" className={selected === value ? 'selected' : ''} aria-pressed={selected === value} key={value} onClick={() => onSelect(value)}>{value}</button>)}</div>;
+
+  function stopDragging() {
+    dragging.current = false;
+    settle();
+  }
+
+  return <div
+    className="time-reel"
+    aria-label={label}
+    ref={list}
+    onScroll={settle}
+    onPointerDown={() => {
+      dragging.current = true;
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+    }}
+    onPointerUp={stopDragging}
+    onPointerCancel={stopDragging}
+  >{values.map(value => <button
+    type="button"
+    tabIndex={-1}
+    className={selected === value ? 'selected' : ''}
+    aria-pressed={selected === value}
+    key={value}
+    onClick={() => {
+      dragging.current = false;
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+      onSelect(value);
+    }}
+  >{value}</button>)}</div>;
 }
 
 export function GlassTimePicker({ value, onChange, portalRoot }: { value: string; onChange: (time: string) => void; portalRoot?: HTMLElement | null }) {

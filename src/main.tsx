@@ -20,6 +20,15 @@ const Settings = lazy(() => import('./Settings'));
 const Tools = lazy(() => import('./Tools'));
 
 importSeedOnce();
+function PageSkeleton() {
+  return <div className="skeleton-page" aria-hidden="true">
+    <div className="sk-row"><div className="sk-col"><div className="sk sk-line wide"/><div className="sk sk-line narrow"/></div><div className="sk sk-circle"/></div>
+    <div className="sk sk-card"/>
+    <div className="sk-days">{Array.from({ length: 7 }, (_, index) => <div className="sk" key={index}/>)}</div>
+    <div className="sk sk-panel"><div className="sk sk-line"/><div className="sk sk-task"/><div className="sk sk-task mid"/><div className="sk sk-task short"/></div>
+    <div className="sk sk-nav"/>
+  </div>;
+}
 function getPage(): Page {
   const hash = location.hash.slice(1);
   if (hash.startsWith('finance')) return 'finance';
@@ -76,7 +85,7 @@ function App() {
   return <main className="preview">
     <div className="preview-label">学习台 <span>{labels[page]} · 本机预览</span></div>
     <section className={`app ${coursePage ? 'courses-app' : page === 'finance' ? 'finance-app' : ''}`} aria-label={`学习台${labels[page]}`}>
-      <Suspense fallback={<div className="workspace-empty">正在打开页面…</div>}>
+      <Suspense fallback={<PageSkeleton/>}>
       {page === 'today' ? <Today/> :
         page === 'courses' ? <><Courses onBack={() => go('today')}/><MainNav current="courses"/></> :
         page === 'course-detail' ? <CourseDetail courseId={detailCourse as CourseId} onBack={() => go('courses')}/> :

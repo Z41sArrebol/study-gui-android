@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, Check, Clock3, Download, Info, Smartphone } from 'lucide-react';
 import { dateKey, downloadJson, readStorage, usageKey, writeStorage } from './data';
+import GlassToast from './GlassToast';
 import { PageHeader } from './Workspace';
 
 export type UsageApp = { packageName: string; label: string; minutes: number; category?: 'entertainment' | 'study' | 'mixed' | 'other' };
@@ -37,7 +38,7 @@ export default function Usage() {
       <section className="usage-insight"><h2><BarChart3 size={18}/>今日分析</h2><p>{entertainment > report.totalMinutes * .5 ? '娱乐应用占用超过一半的使用时间。可以先从单次最长使用时段开始调整。' : study > entertainment ? '学习类应用的使用时间高于娱乐应用，保持你现在的节奏。' : '娱乐与学习时长可进一步分类，完整标记后会得到更准确的分析。'}</p><span>使用时长只衡量屏幕时间，不直接代表学习效果。</span></section>
       <section className="usage-apps"><h2>应用使用排行</h2>{[...report.apps].sort((a, b) => b.minutes - a.minutes).map(app => <div className="usage-app" key={app.packageName}><div><span className="app-letter">{app.label.slice(0, 1)}</span><span><strong>{app.label}</strong><small>{app.minutes} 分钟</small></span><b>{Math.round(app.minutes / report.totalMinutes * 100)}%</b></div><div className="usage-track"><i style={{ width: `${app.minutes / Math.max(...report.apps.map(item => item.minutes)) * 100}%` }}/></div><div className="usage-categories" aria-label={`${app.label}分类`}>{(['study', 'entertainment', 'mixed'] as const).map(category => <button key={category} className={app.category === category ? 'active' : ''} onClick={() => categorize(app.packageName, category)}>{app.category === category && <Check size={11}/>} {labels[category]}</button>)}</div></div>)}</section></> : <section className="usage-empty"><span><Smartphone size={30}/></span><h2>还没有这一天的使用数据</h2><p>Android 端通过系统使用情况访问权限读取时长，无需 Root。授权后会显示总时长、应用排行和近 7 天趋势。</p><button className="primary-button" onClick={() => { if (bridge?.requestUsageAccess) bridge.requestUsageAccess(); else loadNative(); }}>授予使用情况访问权限</button><button className="text-button" onClick={loadNative}>读取已有报告</button><div className="permission-note"><Info size={16}/><span>系统设置路径通常是“设置 → 应用 → 特殊应用权限 → 使用情况访问”。具体名称可能因手机系统而异。</span></div></section>}
     <section className="usage-trend"><h2><Clock3 size={18}/>近 7 天趋势</h2><div>{days.map(date => <span key={date}><i style={{ height: `${Math.max(3, (reports[date]?.totalMinutes ?? 0) / Math.max(...days.map(day => reports[day]?.totalMinutes ?? 0), 1) * 90)}px` }}/><small>{Number(date.slice(8))} 日</small></span>)}</div></section>
-    {message && <p className="info-message" role="status">{message}</p>}
+    {message && <GlassToast message={message} onDismiss={() => setMessage('')}/>}
     {report && <button className="secondary-button" onClick={() => downloadJson(`手机使用报告-${selected}.json`, report)}><Download size={16}/>导出这一天的报告</button>}
   </div>;
 }

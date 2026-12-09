@@ -183,11 +183,11 @@
 .task-dialog[open] .dialog-toast { position: fixed; left: 24px; right: 24px; bottom: 90px; }
 
 .glass-toast.editor-toast {
-  position: relative;
-  left: auto;
-  right: auto;
-  bottom: auto;
-  margin: 0 0 16px;
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  margin: 0;
 }
 
 @keyframes glass-toast-in {
@@ -201,6 +201,11 @@
     left: 23px;
     right: 23px;
     bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .glass-toast.editor-toast {
+    position: fixed;
+    left: 23px;
+    right: 23px;
   }
 }
 

@@ -27,7 +27,7 @@
 .month-day.outside { color: #d2d2d7; }
 .month-day.today > span { border-color: #0d948838; color: #2f6f68; }
 .month-day:hover > span { background: #ffffff8f; }
-.month-day.selected > span { color: #0f5f58; font-weight: 600; background: linear-gradient(145deg, rgba(255,255,255,.56), rgba(94,234,212,.2)); border-color: rgba(13,148,136,.5); box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px #0d94881f, 0 0 0 4px #0d94881a, 0 7px 16px #0f172a24; backdrop-filter: blur(4px) saturate(1.6); -webkit-backdrop-filter: blur(4px) saturate(1.6); }
+.month-day.selected > span { color: #3582d5; font-weight: 600; background: linear-gradient(143deg, rgba(255,255,255,.56), rgba(255,255,255,.2)); border-color: rgba(255,255,255,.5); box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px #5fd6cb1f, 0 0 0 4px #94cfea1a, 0 7px 16px #0f172a24; backdrop-filter: blur(4px) saturate(1.6); -webkit-backdrop-filter: blur(4px) saturate(1.6); transform: scale(1.06); }
 .month-day:active > span { transform: scale(1.1); }
 .month-day i { position: absolute; width: 5px; height: 5px; border-radius: 50%; right: calc(50% - 12px); top: 6px; box-shadow: 0 0 0 1.5px #fff; }
 .state-done { background: #34a853; }

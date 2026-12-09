@@ -5,10 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#eeeeee" />
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/skeleton.css" />
     <title>今日 · 学习台</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-skeleton" aria-hidden="true">
+        <div class="boot-frame">
+          <div class="skeleton-page">
+            <div class="sk-row"><div class="sk-col"><div class="sk sk-line wide"></div><div class="sk sk-line narrow"></div></div><div class="sk sk-circle"></div></div>
+            <div class="sk sk-card"></div>
+            <div class="sk-days"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+            <div class="sk sk-panel"><div class="sk sk-line"></div><div class="sk sk-task"></div><div class="sk sk-task mid"></div><div class="sk sk-task short"></div></div>
+            <div class="sk sk-nav"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

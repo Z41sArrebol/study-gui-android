@@ -129,9 +129,11 @@ function LessonEntry({ lesson, record, done, open, children, onExpand, onToggle,
     <div className="lesson-row">
       <label className="lesson-check"><input type="checkbox" checked={done} onChange={onToggle} aria-label={`${done ? '撤销完成' : '完成'}${lesson.title}`}/><span>{done && <Check size={11} strokeWidth={2.8}/>}</span></label>
       <button className="lesson-main" aria-expanded={open} {...longPress} onClick={onExpand}>
-        <span className="lesson-title">{lesson.title}</span>
-        <span className="lesson-meta">{lesson.parts.length > 1 && <small>{lesson.parts.length} 段</small>}{formatDuration(lesson.seconds)}</span>
-        <ChevronDown size={14} className={open ? 'part-chevron rotated' : 'part-chevron'}/>
+        <span className="lesson-title-row">
+          <span className="lesson-title">{lesson.title}</span>
+          <span className="lesson-meta">{lesson.parts.length > 1 && <small>{lesson.parts.length} 段</small>}{formatDuration(lesson.seconds)}</span>
+          <ChevronDown size={14} className={open ? 'part-chevron rotated' : 'part-chevron'}/>
+        </span>
         {done && record.completedAt && <span className="lesson-done-date"><Check size={11}/>{doneDate(record.completedAt)}看完</span>}
       </button>
     </div>

@@ -19,9 +19,9 @@
 .time-reels { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 200px; }
 .time-reels::before { content: ''; position: absolute; left: 20px; right: 20px; top: 80px; height: 40px; border: 1px solid #fff; border-radius: 14px; background: linear-gradient(145deg, #ffffffad, #dcece69c); box-shadow: inset 0 1px 1px #fff, 0 6px 14px #0d948811; pointer-events: none; }
 .time-reels > b { color: #748580; font-size: 22px; }
-.time-reel { position: relative; width: 82px; height: 200px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; padding: 80px 0; mask-image: linear-gradient(transparent, #000 27%, #000 73%, transparent); }
-.time-reel button { position: relative; display: block; width: 100%; height: 40px; scroll-snap-align: center; background: none; color: #919b9c; font-size: 19px; font-variant-numeric: tabular-nums; }
-.time-reel button.selected { color: #176e63; font-size: 23px; }
+.time-reel { position: relative; width: 82px; height: 200px; overflow-y: auto; scroll-snap-type: y mandatory; scroll-snap-stop: normal; scrollbar-width: none; overscroll-behavior: contain; padding: 80px 0; mask-image: linear-gradient(transparent, #000 27%, #000 73%, transparent); touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.time-reel button { position: relative; display: block; width: 100%; height: 40px; scroll-snap-align: center; background: none; color: #919b9c; font-family: 'Amstelvar', var(--font-heading); font-size: 20px; font-weight: 550; font-stretch: 100%; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+.time-reel button.selected { color: #176e63; font-size: 24px; font-weight: 650; }
 .glass-time-card footer { display: flex; justify-content: space-between; margin-top: 17px; }
 .glass-time-card footer button { padding: 8px 14px; border-radius: 14px; background: transparent; color: #75827f; font-size: 14px; }
 .glass-time-card footer button:last-child { background: #d7eee7; color: #147c70; }

@@ -200,7 +200,7 @@ export default function Finance({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="finance-shell" ref={shellRef}>
-      <div className="finance-scroll" key={view}>
+      <div className={`finance-scroll ${view === "edit" ? "is-editor" : ""}`} key={view}>
         <header className="finance-header">
           <button aria-label="返回学习台" onClick={onBack}>
             <NeatIcon name="arrow-left" size={18} />
