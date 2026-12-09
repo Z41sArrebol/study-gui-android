@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.preview/
+*.log
+.unused-install/
+
+# Real StudyDesk data generated from the desktop installation.
+src/notes.json
+src/courses.json
+
+# Local secrets, credentials and private backups.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+*.db
+*.sqlite
+*.sqlite3
+*.backup
+*.bak
+backup/
+backups/
+private-data/
+NULL
+android/
+src/seed/import.json

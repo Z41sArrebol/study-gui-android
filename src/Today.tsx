@@ -1,0 +1,123 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowUpRight, BookOpen, Check, ChevronDown, Circle, Clock3, Plus, Sun, Trash2, X } from 'lucide-react';
+import Calendar from './Calendar';
+import { FloatingDatePicker } from './DatePickers';
+import GlassToast from './GlassToast';
+import LiquidCheckbox from './LiquidCheckbox';
+import { dateKey, formatDate, loadDayNotes, loadTasks, notesKey, todayKey, writeStorage, type Period, type Task } from './data';
+import { MainNav, ToolLinks, go } from './Workspace';
+
+const periods: Period[] = ['上午', '下午', '晚上', '未定时'];
+
+function completionDate(task: Task) {
+  if (task.completedDate) return task.completedDate;
+  if (!task.completedAt) return '';
+  const completed = new Date(task.completedAt);
+  return Number.isNaN(completed.getTime()) ? '' : dateKey(completed);
+}
+function completedLate(task: Task) {
+  const completed = completionDate(task);
+  return task.done && Boolean(completed) && completed > task.date;
+}
+
+export default function Today() {
+  const [today, setToday] = useState(dateKey);
+  const [selected, setSelected] = useState(today);
+  const [tasks, setTasks] = useState<Task[]>(loadTasks);
+  const [notes, setNotes] = useState(loadDayNotes);
+  const [note, setNote] = useState(notes[selected] ?? '');
+  const [filter, setFilter] = useState('all');
+  const [collapsed, setCollapsed] = useState<Period[]>([]);
+  const [editing, setEditing] = useState<Task | null>(null);
+  const [deleted, setDeleted] = useState<Task | null>(null);
+  const [saveError, setSaveError] = useState('');
+  const [inputError, setInputError] = useState('');
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    try { writeStorage(todayKey, tasks); setSaveError(''); }
+    catch { setSaveError('浏览器未能保存，请保留当前页面后重试。'); }
+  }, [tasks]);
+  useEffect(() => {
+    const update = () => { const next = dateKey(); setToday(next); setSelected(current => current === today ? next : current); };
+    const timer = setInterval(update, 60_000);
+    window.addEventListener('focus', update);
+    return () => { clearInterval(timer); window.removeEventListener('focus', update); };
+  }, [today]);
+  useEffect(() => { setNote(notes[selected] ?? ''); }, [selected]);
+  useEffect(() => { if (editing && !dialogRef.current?.open) dialogRef.current?.showModal(); }, [editing]);
+
+  const dayTasks = tasks.filter(task => task.date === selected);
+  const doneCount = dayTasks.filter(task => task.done).length;
+  const visibleTasks = dayTasks.filter(task => filter === 'all' || (filter === 'done' ? task.done : !task.done));
+  const dayStates = new Map<string, 'done' | 'partial' | 'open'>();
+  for (const date of new Set(tasks.map(task => task.date))) {
+    const dateTasks = tasks.filter(task => task.date === date);
+    const done = dateTasks.filter(task => task.done).length;
+    dayStates.set(date, done === 0 ? 'open' : done === dateTasks.length ? 'done' : 'partial');
+  }
+  function addTask() { setEditing({ id: crypto.randomUUID(), date: selected, title: '', period: '未定时', category: '', minutes: '', time: '', done: false }); }
+  function saveTask(event: FormEvent) {
+    event.preventDefault();
+    if (!editing?.title.trim()) {
+      setInputError('先写下要做什么，再保存事项。');
+      return;
+    }
+    if (editing.minutes && (Number(editing.minutes) < 1 || Number(editing.minutes) > 1440)) {
+      setInputError('预计耗时请填写 1 到 1440 分钟。');
+      return;
+    }
+    const saved = { ...editing, title: editing.title.trim() };
+    setTasks(current => current.some(task => task.id === saved.id) ? current.map(task => task.id === saved.id ? saved : task) : [...current, saved]);
+    setInputError('');
+    dialogRef.current?.close(); setEditing(null);
+  }
+  function removeTask() {
+    if (!editing) return;
+    setTasks(current => current.filter(task => task.id !== editing.id));
+    setDeleted(editing); dialogRef.current?.close(); setEditing(null);
+  }
+  function saveNote() {
+    const next = { ...notes };
+    if (note.trim()) next[selected] = note.trim(); else delete next[selected];
+    try { writeStorage(notesKey, next); setNotes(next); setSaveError(''); }
+    catch { setSaveError('备注未能保存，请稍后重试。'); }
+  }
+
+  return <>
+    <div className="today-content">
+      <header className="page-header"><div><h1>Hey, Zhirui</h1><p>今天也慢慢向前。</p></div><button className="sun-button" aria-label="回到今天" onClick={() => setSelected(today)}><Sun size={23}/></button></header>
+      <button className="course-card" onClick={() => go('course/network')}><span className="course-icon"><BookOpen size={23}/></span><span className="course-text"><strong>接着上次的课</strong><span>进入计算机网络，继续记录进度</span></span><ArrowUpRight size={18} className="course-arrow"/></button>
+      <Calendar selected={selected} today={today} dayStates={dayStates} onSelect={setSelected}/>
+      <section className="task-panel" aria-label="当日事项">
+        <div className="filters" role="group" aria-label="事项筛选">{[['all', '全部事项', <Sun size={13}/>], ['done', '已完成', <Check size={13}/>], ['todo', '待完成', <Clock3 size={13}/>]].map(([value, label, icon]) => <button key={String(value)} aria-pressed={filter === value} className={filter === value ? 'active' : ''} onClick={() => setFilter(String(value))}>{icon}{label}</button>)}</div>
+        <div className="task-groups">{periods.map(period => {
+          const groupTasks = visibleTasks.filter(task => task.period === period);
+          if (!groupTasks.length) return null;
+          const isCollapsed = collapsed.includes(period);
+          return <section className="task-group" key={period}><button className="group-heading" aria-expanded={!isCollapsed} onClick={() => setCollapsed(current => isCollapsed ? current.filter(item => item !== period) : [...current, period])}><ChevronDown size={13} className={isCollapsed ? 'rotated' : ''}/><h2>{period}</h2><span>{groupTasks.length}</span></button>
+            {!isCollapsed && groupTasks.map(task => {
+              const late = completedLate(task);
+              return <div className={`task-row ${task.done ? 'done' : ''} ${late ? 'is-late' : ''}`} key={task.id}><LiquidCheckbox checked={task.done} label={`${task.done ? '撤销完成' : '完成'}${task.title}`} onChange={() => setTasks(current => current.map(item => item.id === task.id ? { ...item, done: !item.done, completedAt: item.done ? undefined : new Date().toISOString(), completedDate: item.done ? undefined : today } : item))}/><button className="task-content" onClick={() => setEditing(task)}><span className="task-title-line"><span className="task-title">{task.title}</span>{late && <span className="late-badge">逾期完成</span>}</span>{(task.time || task.minutes || task.category) && <span className="task-meta">{[task.time, task.minutes ? `预计 ${task.minutes} 分钟` : '', task.category].filter(Boolean).join(' · ')}</span>}</button></div>;
+            })}
+          </section>;
+        })}</div>
+        {!visibleTasks.length && <div className="empty-state"><Circle size={24}/><p>{filter === 'done' ? '完成的小事，会留在这里。' : filter === 'todo' && dayTasks.length ? '这一天的事项都完成了。' : '给这一天留一件小事。'}</p><button onClick={addTask}>添加事项 <Plus size={14}/></button></div>}
+        <div className="panel-footer"><span>{selected === today ? '今天' : formatDate(selected)}完成 {doneCount} / {dayTasks.length} 件</span><span className="completion-track"><i style={{ width: `${dayTasks.length ? doneCount / dayTasks.length * 100 : 0}%` }}/></span></div>
+      </section>
+      <section className="day-note"><label htmlFor="day-note">每日备注</label><textarea id="day-note" value={note} rows={2} maxLength={2000} placeholder="给这一天留一句话…" onChange={event => setNote(event.target.value)} onBlur={saveNote}/><button onClick={saveNote}>保存备注</button></section>
+      <ToolLinks/>
+    </div>
+    <MainNav current="today" onAdd={addTask}/>
+    {saveError ? <GlassToast message={saveError} tone="error" onDismiss={() => setSaveError('')}/> : deleted && <GlassToast message={`已删除「${deleted.title}」`} action="撤销" onAction={() => { setTasks(current => [...current, deleted]); setDeleted(null); }} onDismiss={() => setDeleted(null)}/>}
+    <dialog ref={dialogRef} onClose={() => setEditing(null)} className="task-dialog">{editing && <form noValidate onSubmit={saveTask}>
+      <div className="sheet-handle"/><div className="sheet-header"><h2>{tasks.some(task => task.id === editing.id) ? '编辑事项' : '新的一件小事'}</h2><button type="button" aria-label="关闭" onClick={() => dialogRef.current?.close()}><X size={20}/></button></div>
+      <input autoFocus maxLength={500} className="title-input" aria-label="事项标题" placeholder="想做什么？" value={editing.title} onChange={event => { setEditing({ ...editing, title: event.target.value }); setInputError(''); }}/>
+      <div className="field-row"><div className="task-date-field"><span>日期</span><FloatingDatePicker value={editing.date} portalRoot={dialogRef.current} onChange={date => setEditing({ ...editing, date })}/></div><label>时段<select value={editing.period} onChange={event => setEditing({ ...editing, period: event.target.value as Period })}>{periods.map(period => <option key={period}>{period}</option>)}</select></label></div>
+      <div className="field-row"><label>具体时间 <small>选填</small><input type="time" value={editing.time} onChange={event => { const time = event.target.value; const hour = Number(time.split(':')[0]); setEditing({ ...editing, time, period: time ? hour < 12 ? '上午' : hour < 18 ? '下午' : '晚上' : editing.period }); }}/></label><label>预计耗时 <small>选填</small><div className="minutes-input"><input aria-label="预计耗时（分钟）" type="number" min="1" max="1440" placeholder="30" value={editing.minutes} onChange={event => setEditing({ ...editing, minutes: event.target.value })}/><span>分钟</span></div></label></div>
+      <label className="category-label">分类 <small>选填</small><input placeholder="考研、校内、生活…" maxLength={30} value={editing.category} onChange={event => setEditing({ ...editing, category: event.target.value })}/></label>
+      {inputError && <GlassToast className="dialog-toast" message={inputError} tone="error" onDismiss={() => setInputError('')}/>}
+      <button className="save-button" type="submit">保存事项 <ArrowUpRight size={18}/></button>
+      {tasks.some(task => task.id === editing.id) && <button className="delete-task" type="button" onClick={removeTask}><Trash2 size={16}/>删除事项</button>}
+    </form>}</dialog>
+  </>;
+}

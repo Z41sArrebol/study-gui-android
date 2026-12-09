@@ -1,0 +1,385 @@
+.glass-month-picker,
+.glass-range-picker,
+.glass-date-field {
+  --date-ink: #1c1c1e;
+  --date-muted: #8e8e93;
+  --date-line: rgba(60, 60, 67, 0.1);
+  --date-accent: #0d9488;
+  min-width: 0;
+}
+
+.glass-month-control {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 8px 22px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+}
+
+.glass-month-control > button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  color: #5f6f6c;
+}
+
+.glass-month-control .glass-month-trigger {
+  width: auto;
+  min-width: 136px;
+  padding: 0 8px;
+  display: flex;
+  gap: 8px;
+  border-radius: 18px;
+  font-size: 14px;
+  color: #40615e;
+}
+
+.glass-month-reveal,
+.glass-range-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+
+.glass-month-picker.is-open .glass-month-reveal,
+.glass-range-picker.is-open .glass-range-reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.glass-month-clip,
+.glass-range-clip {
+  min-height: 0;
+  overflow: hidden;
+  /* 与卡片同圆角裁切，避免投影在矩形裁切边界形成灰色暗角。 */
+  border-radius: 26px;
+}
+
+.glass-month-card,
+.glass-range-card,
+.glass-date-float-card {
+  position: relative;
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.04),
+    0 16.5px 36px rgba(0, 0, 0, 0.08),
+    0 26.4px 55.9px rgba(0, 0, 0, 0.06);
+  backdrop-filter: blur(12px) saturate(1.55);
+  -webkit-backdrop-filter: blur(12px) saturate(1.55);
+}
+
+.glass-month-card::after,
+.glass-range-card::after,
+.glass-date-float-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.12) 38%, rgba(255, 255, 255, 0.5) 72%, rgba(255, 255, 255, 0.9));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.glass-year-header,
+.glass-date-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.glass-year-header strong,
+.glass-date-header strong {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.glass-year-header button,
+.glass-date-header button,
+.glass-date-float-title button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  color: #7b7b82;
+}
+
+.glass-month-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.glass-month-grid button {
+  height: 38px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: #4b4b52;
+  font-size: 14px;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.glass-month-grid button:active {
+  transform: scale(0.96);
+}
+
+.glass-month-grid button.is-selected {
+  color: var(--date-ink);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.66);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 5px 14px rgba(15, 23, 42, 0.09);
+}
+
+.glass-date-weekdays,
+.glass-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.glass-date-weekdays {
+  margin: 12px 0 4px;
+  color: var(--date-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.glass-date-grid {
+  row-gap: 2px;
+}
+
+.glass-date-day {
+  position: relative;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--date-ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-date-day > span {
+  position: relative;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: transform 180ms ease;
+}
+
+.glass-date-day:active > span {
+  transform: scale(1.12);
+}
+
+.glass-date-day.is-outside {
+  color: #c7c7cc;
+}
+
+.glass-date-day.is-today > span {
+  box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.28);
+}
+
+.glass-date-day.is-in-range::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  background: rgba(94, 234, 212, 0.2);
+}
+
+.glass-date-day.is-start::before {
+  left: 50%;
+  border-radius: 16px 0 0 16px;
+}
+
+.glass-date-day.is-end::before {
+  right: 50%;
+  border-radius: 0 16px 16px 0;
+}
+
+.glass-date-day.is-start.is-end::before,
+.glass-date-day.is-single::before {
+  display: none;
+}
+
+.glass-date-day.is-selected > span,
+.glass-date-day.is-start > span,
+.glass-date-day.is-end > span {
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.92),
+    0 5px 13px rgba(15, 23, 42, 0.1);
+  backdrop-filter: blur(3px) saturate(1.5);
+  -webkit-backdrop-filter: blur(3px) saturate(1.5);
+  font-weight: 600;
+}
+
+.glass-date-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.glass-date-footer button {
+  min-width: 48px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--date-accent);
+  font-size: 14px;
+}
+
+.glass-date-footer button:last-child {
+  background: rgba(13, 148, 136, 0.1);
+  font-weight: 600;
+}
+
+.glass-date-trigger {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid #e2ece7;
+  color: #244c3c;
+  font-size: 15px;
+  text-align: left;
+}
+
+.glass-date-trigger svg {
+  color: #6f8f85;
+  flex-shrink: 0;
+}
+
+.glass-date-float-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(245, 248, 248, 0.2);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: glass-date-layer-in 220ms ease both;
+}
+
+.glass-date-float-card {
+  width: min(100%, 340px);
+  margin: 0;
+  padding: 16px 14px 12px;
+  background: rgba(255, 255, 255, 0.66);
+  animation: glass-date-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.glass-date-float-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: #5d6f6a;
+  font-size: 13px;
+}
+
+.glass-range-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+
+.glass-range-fields > span {
+  color: #9aaea3;
+  font-size: 12px;
+}
+
+.glass-range-fields button {
+  min-width: 0;
+  padding: 9px 0 7px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #e0ebe7;
+  text-align: left;
+}
+
+.glass-range-fields small {
+  display: block;
+  color: #789188;
+  font-size: 13px;
+}
+
+.glass-range-fields strong {
+  display: block;
+  margin-top: 7px;
+  color: #294d41;
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-range-hint {
+  min-height: 20px;
+  margin: 9px 2px 0;
+  color: #7c948b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@keyframes glass-date-layer-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes glass-date-card-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-month-reveal,
+  .glass-range-reveal,
+  .glass-date-float-layer,
+  .glass-date-float-card {
+    animation: none;
+    transition: none;
+  }
+}

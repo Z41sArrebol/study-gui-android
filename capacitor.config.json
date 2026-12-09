@@ -1,0 +1,8 @@
+{
+  "appId": "cn.z41sarrebol.studydesk",
+  "appName": "学习台",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
