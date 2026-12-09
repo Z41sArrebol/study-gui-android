@@ -127,7 +127,12 @@
 .review-kinds button { flex-shrink: 0; padding: 7px 11px; border-radius: 17px; background: #e5e5e9; color: #707077; font-size: 12px; }
 .review-kinds button.active { background: #242429; color: #fff; }
 .review-search { margin-bottom: 4px; }
-.review-count { margin: 0 2px 4px; font-size: 12px; color: #94949a; }
+.review-count { margin: 15px 2px -2px; font-size: 12px; color: #94949a; }
+.note-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.note-heading .glass-date-trigger { min-height: 35px; padding: 7px 9px; font-size: 12px; background: #f1f3f2; color: #747b7b; }
+.manual-date-field { margin: 12px 0; color: #777; font-size: 13px; }
+.manual-date-field > span { display: block; margin-bottom: 7px; }
+.manual-date-field .glass-date-trigger { width: 100%; background: #ffffffd9; }
 .review-empty { padding: 34px 0; text-align: center; color: #9a9aa0; font-size: 13px; }
 .history-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; width: 100%; background: none; border-bottom: 1px solid #ffffffad; text-align: left; }
 .history-icon { width: 33px; height: 33px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; background: #e4e4e8; color: #75757e; }

@@ -26,7 +26,7 @@
 .binding.right { right: 22%; }
 .binding::before { content: ''; position: absolute; bottom: -1px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 48% 40%, #999a9c 0, #b8b8ba 36%, #dbdbde 55%, #eeeeF1 75%); box-shadow: inset 0 2px 3px #73737a16, 0 1px 1px #fff; }
 .binding::after { content: ''; position: absolute; left: 4px; top: 0; width: 5px; height: 25px; border-radius: 5px; background: linear-gradient(90deg, #aaa 0%, #f1f1f0 29%, #b6b6b5 48%, #8c8c8b 78%, #b2b2b0); box-shadow: 1px 1px 2px #5553; }
-.notebook-body { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 10px; }
+.notebook-body { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 20px; }
 .course-sticker { position: relative; z-index: 1; display: block; width: 60px; height: 60px; transform: rotate(12deg); }
 .course-sticker img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .notebook-body strong { position: relative; z-index: 3; margin-top: 8px; padding: 0 8px; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -.3px; color: #1c1c1e; }

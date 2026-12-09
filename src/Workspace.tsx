@@ -3,7 +3,7 @@ import { ArrowLeft, BookOpen, ChartNoAxesColumnIncreasing, Code2, House, Noteboo
 import GlassNav from './GlassNav';
 import NeatIcon from './NeatIcon';
 
-export type Page = 'today' | 'courses' | 'course-detail' | 'review' | 'finance' | 'daily' | 'problems' | 'notes' | 'note' | 'usage' | 'settings';
+export type Page = 'today' | 'courses' | 'course-detail' | 'review' | 'finance' | 'daily' | 'problems' | 'notes' | 'note' | 'usage' | 'settings' | 'tools';
 
 export function go(page: string) {
   location.hash = page === 'today' ? '' : page;

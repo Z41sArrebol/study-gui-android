@@ -28,3 +28,4 @@ private-data/
 NULL
 android/
 src/seed/import.json
+.checks/

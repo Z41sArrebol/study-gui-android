@@ -8,6 +8,8 @@ import Courses from './Courses';
 import CourseDetail, { type CourseId } from './CourseDetail';
 import { go, MainNav, type Page } from './Workspace';
 import { withViewTransition } from './viewTransition';
+import { App as CapacitorApp } from '@capacitor/app';
+import GlassToast from './GlassToast';
 const Finance = lazy(() => import('./Finance'));
 const Review = lazy(() => import('./Review'));
 const Daily = lazy(() => import('./Daily'));
@@ -15,6 +17,7 @@ const Problems = lazy(() => import('./Problems'));
 const Notes = lazy(() => import('./Notes'));
 const Usage = lazy(() => import('./Usage'));
 const Settings = lazy(() => import('./Settings'));
+const Tools = lazy(() => import('./Tools'));
 
 importSeedOnce();
 function getPage(): Page {
@@ -22,7 +25,7 @@ function getPage(): Page {
   if (hash.startsWith('finance')) return 'finance';
   if (hash.startsWith('course/')) return 'course-detail';
   if (hash === 'courses') return 'courses';
-  if (['review', 'daily', 'problems', 'notes', 'usage', 'settings'].includes(hash)) return hash as Page;
+  if (['review', 'daily', 'problems', 'notes', 'usage', 'settings', 'tools'].includes(hash)) return hash as Page;
   if (hash.startsWith('note/')) return 'note';
   return 'today';
 }
@@ -30,6 +33,7 @@ function App() {
   const [route, setRoute] = useState(() => ({ page: getPage(), hash: location.hash }));
   const pageRef = useRef(route.page);
   const page = route.page;
+  const [exitNotice, setExitNotice] = useState(false);
   pageRef.current = page;
   useLayoutEffect(() => {
     const navigate = () => {
@@ -42,9 +46,32 @@ function App() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
-  useLayoutEffect(() => { document.title = `${({ today: '今日', courses: '课程', 'course-detail': '课程详情', review: '回顾', finance: '记账', daily: '每日一题', problems: 'C 题单', notes: '笔记', note: '阅读笔记', usage: '使用报告', settings: '同步与数据' } as const)[page]} · 学习台`; }, [page]);
+  useLayoutEffect(() => { document.title = `${({ today: '今日', courses: '课程', 'course-detail': '课程详情', review: '回顾', finance: '记账', daily: '每日一题', problems: 'C 题单', notes: '笔记', note: '阅读笔记', usage: '使用报告', settings: '同步与数据', tools: '学习工具' } as const)[page]} · 学习台`; }, [page]);
+  useLayoutEffect(() => {
+    let exitDeadline = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const listener = CapacitorApp.addListener('backButton', () => {
+      const dialogs = document.querySelectorAll<HTMLDialogElement>('dialog[open]');
+      if (dialogs.length) {
+        dialogs[dialogs.length - 1].close();
+        return;
+      }
+      if (location.hash) {
+        go('today');
+        return;
+      }
+      if (Date.now() < exitDeadline) {
+        void CapacitorApp.exitApp();
+        return;
+      }
+      exitDeadline = Date.now() + 2000;
+      setExitNotice(true);
+      timer = setTimeout(() => setExitNotice(false), 2200);
+    });
+    return () => { void listener.then(handle => handle.remove()); clearTimeout(timer); };
+  }, []);
   const detailCourse = route.hash.startsWith('#course/') ? route.hash.slice(8) : '';
-  const labels: Record<Page, string> = { today: '今日页', courses: '课程主界面', 'course-detail': '课程详情', review: '学习回顾', finance: '个人记账', daily: '每日一题', problems: '数据结构 C 题单', notes: '我的笔记', note: '笔记阅读', usage: '手机使用报告', settings: '同步与数据' };
+  const labels: Record<Page, string> = { today: '今日页', courses: '课程主界面', 'course-detail': '课程详情', review: '学习回顾', finance: '个人记账', daily: '每日一题', problems: '数据结构 C 题单', notes: '我的笔记', note: '笔记阅读', usage: '手机使用报告', settings: '同步与数据', tools: '学习工具' };
   const coursePage = page === 'courses' || page === 'course-detail';
   return <main className="preview">
     <div className="preview-label">学习台 <span>{labels[page]} · 本机预览</span></div>
@@ -58,8 +85,10 @@ function App() {
         page === 'daily' ? <Daily/> :
         page === 'problems' ? <Problems/> :
         page === 'notes' || page === 'note' ? <Notes noteId={page === 'note' ? route.hash.slice(6) : ''}/> :
+        page === 'tools' ? <Tools/> :
         page === 'usage' ? <Usage/> : <Settings/>}
       </Suspense>
+      {exitNotice && <GlassToast message="再按一次退出学习台" onDismiss={() => setExitNotice(false)}/>}
     </section>
   </main>;
 }

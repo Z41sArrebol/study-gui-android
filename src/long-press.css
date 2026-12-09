@@ -1,0 +1,26 @@
+.glass-menu { width: min(350px, calc(100% - 40px)); max-height: 80dvh; padding: 0; border: 1px solid #ffffffe6; border-radius: 27px; color: #1c1c1e; background: linear-gradient(145deg, #fffffff0, #f4f7f7cc); box-shadow: inset 0 1px 1px #fff, 0 24px 70px #172b3433; backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6); overflow: auto; animation: glass-menu-in 260ms cubic-bezier(.22,1,.36,1) both; }
+.glass-menu::backdrop { background: #24333c38; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: glass-menu-backdrop-in 220ms ease both; }
+.glass-menu-surface { padding: 22px; }
+.glass-menu header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 19px; }
+.glass-menu header > div { flex: 1; min-width: 0; }
+.glass-menu h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.65; overflow-wrap: anywhere; }
+.task-content, .lesson-main, .part-title, .finance-entry { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.glass-menu header p { margin: 7px 0 0; color: #7b8588; font-size: 13px; line-height: 1.7; }
+.glass-menu header > button { display: grid; place-items: center; flex: 0 0 31px; height: 31px; border-radius: 50%; color: #6e777a; background: #ffffff80; box-shadow: inset 0 0 0 1px #fff; }
+.glass-menu-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 19px; }
+.glass-menu-actions > button { display: flex; align-items: center; justify-content: space-between; min-height: 45px; padding: 10px 14px; border: 1px solid #ffffffc9; border-radius: 15px; background: #ffffff70; color: #394549; text-align: left; font-size: 14px; transition: background 160ms, transform 160ms; }
+.glass-menu-actions > button:active { transform: scale(.98); }
+.glass-menu-actions > button.active { color: #147c70; background: #d6f2e69c; border-color: #fff; }
+.glass-menu-actions > button > span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px #0d94884d; }
+.glass-menu-actions > button.danger { color: #b24d5c; }
+.glass-menu-details { margin: 0; display: grid; grid-template-columns: auto minmax(0,1fr); gap: 10px 20px; padding: 15px; border-radius: 17px; background: #ffffff75; border: 1px solid #fff; font-size: 13px; line-height: 1.6; }
+.glass-menu-details dt { color: #889194; }
+.glass-menu-details dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.glass-menu-status { display: inline-flex; align-items: center; gap: 5px; }
+.glass-menu-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #a3aaad; }
+.glass-menu-status.is-active { color: #148474; }
+.glass-menu-status.is-active::before { background: #28a08b; }
+.glass-menu-status.is-review { color: #a57435; }
+.glass-menu-status.is-review::before { background: #c3934e; }
+@keyframes glass-menu-in { from { opacity: 0; transform: translateY(12px) scale(.94); filter: blur(4px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@keyframes glass-menu-backdrop-in { from { opacity: 0; } to { opacity: 1; } }

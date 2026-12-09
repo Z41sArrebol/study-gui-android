@@ -3,6 +3,8 @@ import { DateRangePicker, FloatingDatePicker, MonthPicker as GlassMonthPicker } 
 import GlassToast from "./GlassToast";
 import NeatIcon, { type NeatIconName } from "./NeatIcon";
 import GlassNav from "./GlassNav";
+import { GlassMenu, useLongPress } from "./LongPress";
+import { GlassSelect } from "./GlassControls";
 import { withViewTransition } from "./viewTransition";
 import {
   categories,
@@ -204,9 +206,9 @@ export default function Finance({ onBack }: { onBack: () => void }) {
             <NeatIcon name="arrow-left" size={18} />
           </button>
           <h1>{view === "edit" && editing ? "编辑账单" : viewTitles[view]}</h1>
-          <button aria-label="导出账单" onClick={() => navigate("export")}>
+          {view === "export" ? <span className="finance-header-spacer"/> : <button aria-label="导出账单" onClick={() => navigate("export")}>
             <NeatIcon name="download" size={18} />
-          </button>
+          </button>}
         </header>
         <div className="ledger-mode">
           <span>
@@ -550,39 +552,28 @@ function EntryList({
     );
   return (
     <div className="finance-entry-list">
-      {entries.map((entry, index) => (
-        <div key={entry.id}>
-          {grouped && entry.date !== entries[index - 1]?.date && (
-            <h3 className="entry-date-heading">{entry.date}</h3>
-          )}
-          <button
-            className="finance-entry"
-            aria-label={`查看账单 ${entry.note || entry.category} ${money(entry.cents)}元`}
-            onClick={() => onEdit(entry)}
-          >
-            <span className={`entry-symbol ${entry.kind}`}>
-              <NeatIcon name={categoryIcons[entry.category]} size={21} />
-            </span>
-            <span className="entry-description">
-              <strong>{entry.note || entry.category}</strong>
-              <small>
-                {entry.category} · {entry.date.slice(5).replace("-", "/")}
-              </small>
-            </span>
-            <b className={entry.kind}>
-              {entry.kind === "income" ? "+" : "−"}
-              {money(entry.cents)}
-            </b>
-            <NeatIcon
-              name="chevron-right"
-              className="entry-chevron"
-              size={12}
-            />
-          </button>
-        </div>
-      ))}
+      {entries.map((entry, index) => <EntryRow key={entry.id} entry={entry} grouped={grouped && entry.date !== entries[index - 1]?.date} onEdit={() => onEdit(entry)}/>) }
     </div>
   );
+}
+
+function EntryRow({ entry, grouped, onEdit }: { entry: Entry; grouped: boolean; onEdit: () => void }) {
+  const [details, setDetails] = useState(false);
+  const longPress = useLongPress(() => setDetails(true));
+  return <>
+    <div>
+      {grouped && <h3 className="entry-date-heading">{entry.date}</h3>}
+      <button className="finance-entry" aria-label={`查看账单 ${entry.note || entry.category} ${money(entry.cents)}元`} {...longPress} onClick={onEdit}>
+        <span className={`entry-symbol ${entry.kind}`}><NeatIcon name={categoryIcons[entry.category]} size={21}/></span>
+        <span className="entry-description"><strong>{entry.note || entry.category}</strong><small>{entry.category} · {entry.date.slice(5).replace("-", "/")}</small></span>
+        <b className={entry.kind}>{entry.kind === "income" ? "+" : "−"}{money(entry.cents)}</b>
+        <NeatIcon name="chevron-right" className="entry-chevron" size={12}/>
+      </button>
+    </div>
+    {details && <GlassMenu title={entry.note || entry.category} description={`${entry.kind === "income" ? "收入" : "支出"} · ${entry.category}`} onClose={() => setDetails(false)} actions={[{ label: "编辑这笔记录", onSelect: onEdit }]}>
+      <dl className="glass-menu-details"><dt>金额</dt><dd>{entry.kind === "income" ? "+" : "−"} ¥ {money(entry.cents)}</dd><dt>日期</dt><dd>{entry.date}</dd><dt>分类</dt><dd>{entry.category}</dd><dt>备注</dt><dd>{entry.note || "未填写"}</dd></dl>
+    </GlassMenu>}
+  </>;
 }
 function QueryFields({
   query,
@@ -610,30 +601,27 @@ function QueryFields({
       <div>
         <label>
           收支类型
-          <select
+          <GlassSelect
+            className="finance-filter-select"
+            label="收支类型"
             value={query.kind}
-            onChange={(event) =>
-              setQuery({ ...query, kind: event.target.value, category: "" })
+            options={[{ value: "all", label: "全部收支" }, { value: "expense", label: "支出" }, { value: "income", label: "收入" }]}
+            onChange={(kind) =>
+              setQuery({ ...query, kind, category: "" })
             }
-          >
-            <option value="all">全部收支</option>
-            <option value="expense">支出</option>
-            <option value="income">收入</option>
-          </select>
+          />
         </label>
         <label>
           分类
-          <select
+          <GlassSelect
+            className="finance-filter-select"
+            label="分类"
             value={query.category}
-            onChange={(event) =>
-              setQuery({ ...query, category: event.target.value })
+            options={[{ value: "", label: "全部分类" }, ...available.map(category => ({ value: category, label: category }))]}
+            onChange={(category) =>
+              setQuery({ ...query, category })
             }
-          >
-            <option value="">全部分类</option>
-            {available.map((category) => (
-              <option key={category}>{category}</option>
-            ))}
-          </select>
+          />
         </label>
       </div>
     </div>

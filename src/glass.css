@@ -173,12 +173,14 @@
 }
 
 .glass-toast.dialog-toast {
-  position: relative;
-  left: auto;
-  right: auto;
-  bottom: auto;
-  margin: 0 0 14px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 79px;
+  margin: 0;
+  pointer-events: auto;
 }
+.task-dialog[open] .dialog-toast { position: fixed; left: 24px; right: 24px; bottom: 90px; }
 
 .glass-toast.editor-toast {
   position: relative;

@@ -80,6 +80,7 @@
   letter-spacing: -0.5px;
   margin: 0;
 }
+.finance-header-spacer { width: 35px; height: 35px; flex-shrink: 0; }
 .finance-header > button {
   width: 35px;
   height: 35px;
@@ -579,6 +580,7 @@
   color: #294d41;
   border-radius: 0;
 }
+.finance-filter-select > button { min-height: 37px; padding: 9px 0 6px; border: 0; border-bottom: 1px solid #e0ebe7; border-radius: 0; background: transparent; font-size: 14px; color: #294d41; }
 .record-summary {
   display: flex;
   flex-wrap: wrap;

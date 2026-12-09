@@ -1,0 +1,27 @@
+.glass-select { position: relative; margin-top: 8px; }
+.glass-select > button, .glass-time-trigger { width: 100%; min-height: 45px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; border: 1px solid #e9e9e9; border-radius: 12px; background: linear-gradient(145deg, #ffffffe8, #f8fafac9); color: #222; text-align: left; font-size: 15px; }
+.glass-select > button svg, .glass-time-trigger svg { flex-shrink: 0; color: #888; transition: transform 200ms; }
+.glass-select.is-open > button svg { transform: rotate(180deg); }
+.glass-select-menu { position: absolute; z-index: 15; top: calc(100% + 7px); left: 0; right: 0; padding: 6px; border: 1px solid #fff; border-radius: 17px; background: #ffffffdc; box-shadow: inset 0 1px 1px #fff, 0 16px 36px #25333d26; backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); animation: glass-select-in 180ms cubic-bezier(.22,1,.36,1) both; }
+.glass-select-menu button { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 11px 10px; border-radius: 11px; background: none; font-size: 14px; color: #52595c; }
+.glass-select-menu button[aria-selected='true'] { background: #e5f2edbd; color: #147c70; }
+@keyframes glass-select-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.glass-time-field { margin-top: 8px; }
+.glass-time-trigger { color: #222; }
+.glass-time-trigger .time-placeholder { color: #aaa; }
+.glass-time-dialog { padding: 0; border: 0; background: transparent; overflow: visible; }
+.glass-time-dialog::backdrop { background: #29343d45; backdrop-filter: blur(5px); }
+.glass-time-layer { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 25px; background: #29343d45; backdrop-filter: blur(5px); }
+.glass-time-card { width: 286px; padding: 20px; border: 1px solid #fff; border-radius: 26px; background: linear-gradient(145deg, #fffffff2, #f4f7f7d9); box-shadow: inset 0 1px 1px #fff, 0 24px 60px #23303b33; backdrop-filter: blur(24px) saturate(1.5); animation: glass-select-in 230ms cubic-bezier(.22,1,.36,1) both; }
+.glass-time-card header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+.glass-time-card header > span { display: flex; gap: 7px; align-items: center; font-size: 15px; }
+.glass-time-card header button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #e8ecebb3; color: #747e80; }
+.time-reels { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 200px; }
+.time-reels::before { content: ''; position: absolute; left: 20px; right: 20px; top: 80px; height: 40px; border: 1px solid #fff; border-radius: 14px; background: linear-gradient(145deg, #ffffffad, #dcece69c); box-shadow: inset 0 1px 1px #fff, 0 6px 14px #0d948811; pointer-events: none; }
+.time-reels > b { color: #748580; font-size: 22px; }
+.time-reel { position: relative; width: 82px; height: 200px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; padding: 80px 0; mask-image: linear-gradient(transparent, #000 27%, #000 73%, transparent); }
+.time-reel button { position: relative; display: block; width: 100%; height: 40px; scroll-snap-align: center; background: none; color: #919b9c; font-size: 19px; font-variant-numeric: tabular-nums; }
+.time-reel button.selected { color: #176e63; font-size: 23px; }
+.glass-time-card footer { display: flex; justify-content: space-between; margin-top: 17px; }
+.glass-time-card footer button { padding: 8px 14px; border-radius: 14px; background: transparent; color: #75827f; font-size: 14px; }
+.glass-time-card footer button:last-child { background: #d7eee7; color: #147c70; }
