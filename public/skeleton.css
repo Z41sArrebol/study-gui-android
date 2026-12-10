@@ -1,30 +1,182 @@
+/* 骨架屏按页面分别建模。启动阶段（JS 载入前）与 Suspense 回退共用同一份模板，
+   所以这里只依赖骨架自身的类名，不依赖业务样式表。页面结构变化时同步调整对应占位尺寸。 */
+.boot-skeleton, .boot-skeleton *, .boot-skeleton *::before, .boot-skeleton *::after { box-sizing: border-box; }
 .boot-skeleton { min-height: 100dvh; padding: 44px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #dfe0e3; }
-.boot-frame { width: 390px; max-width: 100%; height: 790px; display: flex; flex-direction: column; padding: 36px 20px 24px; border: 4px solid #fff; border-radius: 46px; background: linear-gradient(155deg, #f4f4f4 0%, #eaeaea 63%, #eeeeee 100%); box-shadow: 0 28px 60px -35px #686a7270, inset 0 0 1px 1px #fff; }
-.skeleton-page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
-.finance-app > .skeleton-page { padding: 26px 20px 110px; }
-.courses-app > .skeleton-page { padding: 30px 16px 90px; }
-.sk { position: relative; overflow: hidden; background: #ffffff96; border-radius: 14px; }
-.sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, #ffffffcc, transparent); animation: sk-sweep 1.7s ease-in-out infinite; }
-.sk-row { display: flex; align-items: center; gap: 10px; }
-.sk-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.sk-line { height: 14px; }
-.sk-line.wide { width: 46%; }
-.sk-line.narrow { width: 28%; height: 11px; }
-.sk-circle { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; }
-.sk-card { height: 60px; border-radius: 35px; }
-.sk-days { display: flex; gap: 8px; }
-.sk-days .sk { flex: 1; height: 64px; border-radius: 25px; }
-.sk-panel { flex: 1; min-height: 140px; border-radius: 29px; display: flex; flex-direction: column; gap: 14px; padding: 18px; }
-.sk-panel .sk-line { width: 38%; }
-.sk-task { height: 34px; }
-.sk-task.mid { width: 82%; }
-.sk-task.short { width: 64%; }
-.sk-nav { height: 58px; border-radius: 32px; }
+.boot-frame { width: 390px; max-width: 100%; height: 790px; position: relative; display: flex; flex-direction: column; padding: 36px 20px 90px; border: 4px solid #fff; border-radius: 46px; background: linear-gradient(155deg, #f4f4f4 0%, #eaeaea 63%, #eeeeee 100%); box-shadow: 0 28px 60px -35px #686a7270, inset 0 0 1px 1px #fff; }
+.boot-frame[data-page^='finance'] { padding: 0; background: #f5f8f8; }
+.boot-frame[data-page='courses'], .boot-frame[data-page='course-detail'] { padding: 30px 16px 90px; background: #fff; }
+/* Suspense 回退时 finance.css 还没随懒加载 chunk 注入，先由骨架样式补上记账页的外框 */
+.app.finance-app { padding: 0; overflow: hidden; background: #f5f8f8; }
+
+.sk-page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+
+/* Suspense 回退：模板直接铺进 .app，底栏和工具条仍相对 .app 定位，与真实页面一致 */
+.sk-host { display: contents; }
+
+/* 占位基元 */
+.sk { position: relative; flex: none; overflow: hidden; border-radius: 12px; background: #ffffffb3; }
+.sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, #ffffffd9, transparent); animation: sk-sweep 1.7s ease-in-out infinite; }
 @keyframes sk-sweep { to { transform: translateX(100%); } }
+.sk-row { display: flex; align-items: center; gap: 10px; }
+.sk-row.between { justify-content: space-between; }
+.sk-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.sk-col.center { align-items: center; }
+.sk-grid { display: grid; gap: 10px; }
+.sk-grid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sk-grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sk-grid.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sk-grid.g7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.sk-grid.gap-4 { gap: 4px; }
+.sk-grid.gap-8 { gap: 8px; }
+.sk-grid.gap-12 { gap: 12px; }
+
+.sk-line { height: 14px; border-radius: 7px; }
+.sk-line.s { height: 11px; border-radius: 6px; }
+.sk-line.l { height: 20px; border-radius: 10px; }
+.sk-line.xl { height: 28px; border-radius: 14px; }
+.w-10 { width: 10%; }
+.w-20 { width: 20%; }
+.w-30 { width: 30%; }
+.w-40 { width: 40%; }
+.w-50 { width: 50%; }
+.w-60 { width: 60%; }
+.w-70 { width: 70%; }
+.w-80 { width: 80%; }
+.w-90 { width: 90%; }
+.w-full { width: 100%; }
+
+.sk-circle { border-radius: 50%; }
+.sz-20 { width: 20px; height: 20px; }
+.sz-24 { width: 24px; height: 24px; }
+.sz-34 { width: 34px; height: 34px; }
+.sz-35 { width: 35px; height: 35px; }
+.sz-36 { width: 36px; height: 36px; }
+.sz-39 { width: 39px; height: 39px; }
+.sz-44 { width: 44px; height: 44px; }
+.sz-47 { width: 47px; height: 47px; }
+.sk-pill { height: 32px; border-radius: 16px; }
+.sk-chip { width: 62px; height: 34px; border-radius: 17px; }
+.sk-check { width: 30px; height: 30px; border-radius: 10px; }
+.sk-check.sm { width: 20px; height: 20px; border-radius: 6px; }
+.sk-icon { width: 33px; height: 33px; border-radius: 11px; }
+.sk-track { height: 5px; border-radius: 5px; }
+.sk-search { height: 44px; border-radius: 14px; }
+.sk-seg { height: 40px; border-radius: 14px; }
+.sk-input { height: 42px; border-radius: 10px; }
+.sk-button { height: 50px; border-radius: 16px; }
+.sk-primary { margin-top: auto; background: #0d94882e !important; }
+
+/* 浅色卡片里的占位改用深色薄雾，才能在白底上分出层次 */
+.sk-box { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: #ffffffc7; border: 1px solid #ffffffd9; }
+.sk-box .sk, .sk-panel .sk, .sk-drawer .sk, .sk-ledger .sk, .sk-notebook .sk, .sk-module .sk, .sk-query .sk, .sk-breakdown .sk, .sk-lecture .sk { background: #0f172a14; }
+/* 白底页面（课程列表与详情）直接铺占位，同样用深色薄雾 */
+.sk-page[data-page='courses'] .sk, .sk-page[data-page='course-detail'] .sk, .sk-page[data-page='note'] .sk, .sk-page[data-page='courses'] ~ .sk-bar .sk, .sk-page[data-page='courses'] ~ .sk-toolbar .sk { background: #0f172a14; }
+
+/* 底栏 */
+.sk-bar { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 11px; }
+.sk-nav { flex: 1; height: 54px; border-radius: 30px; }
+.sk-add { width: 54px; height: 54px; border-radius: 50%; }
+
+/* 今日 */
+.sk-course { height: 60px; border-radius: 35px; }
+.sk-week { display: flex; flex-direction: column; gap: 9px; }
+.sk-arrow { width: 24px; height: 24px; border-radius: 50%; }
+.sk-day { height: 64px; border-radius: 25px; }
+.sk-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 29px; background: #ffffffd9; border: 1px solid #fff9; }
+.sk-filters { height: 40px; border-radius: 24px; }
+.sk-task { display: flex; align-items: flex-start; gap: 10px; }
+.sk-foot { margin-top: auto; padding-top: 13px; border-top: 1px solid #f0f0f0; }
+
+/* 课程列表 */
+.sk-notebooks { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 25px; padding-top: 12px; }
+.sk-notebook { position: relative; flex: none; height: 156px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 20px; border-radius: 20px; background: #f9f9fb; border: .5px solid #efeff4; }
+.sk-ring { position: absolute; top: -11px; width: 14px; height: 30px; border-radius: 7px; }
+.sk-ring.left { left: 22%; }
+.sk-ring.right { right: 22%; }
+.sk-sticker { width: 60px; height: 60px; border-radius: 18px; }
+.sk-toolbar { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 92px; display: flex; }
+.sk-switch { width: 112px; height: 54px; border-radius: 32px; }
+
+/* 课程详情 */
+.sk-progress { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 6px 14px; padding: 14px 18px 13px; border-radius: 20px; background: #f9f9fb; border-color: #efeff4; }
+.sk-progress .sk-sticker { grid-row: 1 / 3; width: 50px; height: 50px; }
+.sk-progress .sk-track { grid-column: 2; }
+.sk-stats { grid-column: 1 / -1; display: flex; gap: 16px; margin-top: 6px; padding-top: 10px; border-top: 1px solid #efeff2; }
+.sk-lectures { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+.sk-lecture { gap: 10px; padding: 13px 14px; border-radius: 18px; background: #f9f9fb; border-color: #efeff4; }
+.sk-lesson { display: flex; align-items: flex-start; gap: 8px; padding-top: 10px; border-top: 1px solid #efeff2; }
+
+/* 回顾、每日一题、题单、笔记、使用报告共用的块 */
+.sk-head { min-height: 44px; }
+.sk-center { margin: 0 auto; }
+.sk-meta { flex: none; width: 44px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.sk-hero { justify-content: center; gap: 12px; padding: 17px 15px 14px; border-radius: 21px; }
+.sk-daily-hero { gap: 12px; padding: 23px 19px; border-radius: 23px; }
+.sk-metric { height: 58px; border-radius: 16px; }
+.sk-trend { display: flex; align-items: flex-end; justify-content: space-around; gap: 9px; height: 122px; padding-bottom: 8px; }
+.sk-trend .sk { width: 15px; border-radius: 8px; }
+.sk-trend .sk:nth-child(4n+1) { height: 52px; }
+.sk-trend .sk:nth-child(4n+2) { height: 78px; }
+.sk-trend .sk:nth-child(4n+3) { height: 34px; }
+.sk-trend .sk:nth-child(4n+4) { height: 96px; }
+.sk-trend.sm { height: 110px; }
+.sk-history { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #ffffffad; }
+.sk-modules { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.sk-module { gap: 0; padding: 0; border-radius: 17px; overflow: hidden; }
+.sk-module-head { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 15px; }
+.sk-module-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-top: 1px solid #f0f0f2; }
+.sk-notes { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.sk-note { flex-direction: row; align-items: center; gap: 12px; padding: 16px 13px; border-radius: 18px; }
+.sk-cover { width: 43px; height: 50px; border-radius: 6px 11px 11px 6px; }
+.sk-reader-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 3px 10px; border-radius: 22px; }
+.sk-para { display: flex; flex-direction: column; gap: 9px; }
+.sk-code { height: 96px; border-radius: 13px; }
+.sk-uday { height: 52px; border-radius: 18px; }
+.sk-total { gap: 10px; padding: 22px; border-radius: 23px; background: linear-gradient(135deg, #edf9f5, #ffffffc9); }
+.sk-big { width: 55%; height: 44px; border-radius: 14px; }
+.sk-app { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-bottom: 1px solid #fff; }
+.sk-letter { width: 35px; height: 35px; border-radius: 11px; }
+
+/* 设置与工具 */
+.sk-sync { flex-direction: row; align-items: center; gap: 11px; padding: 19px 15px; }
+.sk-field { display: flex; flex-direction: column; gap: 7px; }
+.sk-daynote { gap: 10px; padding: 14px; border-radius: 20px; }
+.sk-textarea { height: 110px; border-radius: 10px; }
+.sk-textarea.sm { height: 76px; }
+.sk-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sk-tool { flex-direction: row; align-items: center; gap: 9px; padding: 14px 11px; border-radius: 18px; }
+.sk-tool.wide { grid-column: 1 / -1; }
+
+/* 记账 */
+.sk-page[data-page^='finance'] { gap: 12px; padding: 26px 20px 112px; background: radial-gradient(ellipse 350px 360px at 100% 0%, #99f6e473, transparent 80%), radial-gradient(ellipse 200px 220px at 20% 5%, #ccfbf15e, transparent), #f5f8f8; }
+.sk-page[data-page='finance-edit'] { padding-bottom: 20px; }
+.sk-month { width: 168px; height: 32px; border-radius: 22px; }
+.sk-money { width: 55%; height: 50px; border-radius: 16px; }
+.sk-overview { flex: none; gap: 12px; }
+.sk-drawer > .sk-entry:last-child { border-bottom: 0; }
+.sk-ledger { flex: none; height: 116px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 17px 22px 14px; border-radius: 26px; background: linear-gradient(125deg, #ffffffe8, #f7fffcbd 48%, #ffffffd1); border: 1px solid #ffffffeb; }
+.sk-drawer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; margin: 0 -20px -112px; padding: 12px 23px 18px; border-radius: 30px 30px 0 0; background: #fff; }
+.sk-handle { width: 32px; height: 3px; border-radius: 3px; margin: 0 auto; }
+.sk-shortcut { width: 54px; height: 54px; border-radius: 16px; }
+.sk-propbar { height: 14px; border-radius: 8px; }
+.sk-entry { display: flex; align-items: center; gap: 11px; padding: 13px 0; border-bottom: 1px solid #f0f4f3; }
+.sk-symbol { width: 36px; height: 36px; border-radius: 50%; }
+.sk-query { gap: 14px; padding: 15px; border-radius: 19px; background: #ffffffa8; border: 1px solid #e6efed; }
+.sk-chart { height: 180px; border-radius: 18px; }
+.sk-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sk-cat { height: 73px; border-radius: 13px; }
+
 @media (max-width: 520px) {
   .boot-skeleton { padding: 0; }
-  .boot-frame { width: 100%; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; padding: max(30px, env(safe-area-inset-top)) 23px calc(24px + env(safe-area-inset-bottom)); }
+  .boot-frame { width: 100%; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; padding: max(30px, env(safe-area-inset-top)) 23px calc(85px + env(safe-area-inset-bottom)); }
+  .boot-frame[data-page^='finance'] { padding: 0; }
+  .boot-frame[data-page='courses'], .boot-frame[data-page='course-detail'] { padding: max(30px, env(safe-area-inset-top)) 16px calc(85px + env(safe-area-inset-bottom)); }
+  .sk-page[data-page^='finance'] { padding-top: max(26px, env(safe-area-inset-top)); padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .sk-page[data-page='finance-edit'] { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .sk-drawer { margin-bottom: calc(-110px - env(safe-area-inset-bottom)); }
+  .sk-bar { left: 23px; right: 23px; bottom: calc(18px + env(safe-area-inset-bottom)); }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .sk::after { animation: none; }
 }

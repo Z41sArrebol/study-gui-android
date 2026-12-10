@@ -20,15 +20,6 @@ const Settings = lazy(() => import('./Settings'));
 const Tools = lazy(() => import('./Tools'));
 
 importSeedOnce();
-function PageSkeleton() {
-  return <div className="skeleton-page" aria-hidden="true">
-    <div className="sk-row"><div className="sk-col"><div className="sk sk-line wide"/><div className="sk sk-line narrow"/></div><div className="sk sk-circle"/></div>
-    <div className="sk sk-card"/>
-    <div className="sk-days">{Array.from({ length: 7 }, (_, index) => <div className="sk" key={index}/>)}</div>
-    <div className="sk sk-panel"><div className="sk sk-line"/><div className="sk sk-task"/><div className="sk sk-task mid"/><div className="sk sk-task short"/></div>
-    <div className="sk sk-nav"/>
-  </div>;
-}
 function getPage(): Page {
   const hash = location.hash.slice(1);
   if (hash.startsWith('finance')) return 'finance';
@@ -37,6 +28,16 @@ function getPage(): Page {
   if (['review', 'daily', 'problems', 'notes', 'usage', 'settings', 'tools'].includes(hash)) return hash as Page;
   if (hash.startsWith('note/')) return 'note';
   return 'today';
+}
+/** 每页一份骨架，模板在 index.html 里与启动骨架共用，避免两处结构漂移。 */
+function PageSkeleton() {
+  const route = location.hash.slice(1);
+  const templates = Array.from(document.querySelectorAll<HTMLTemplateElement>('template[data-route]'));
+  const exact = templates.find(item => item.dataset.route === route);
+  const prefix = templates.filter(item => route.startsWith(`${item.dataset.route}/`)).sort((a, b) => b.dataset.route!.length - a.dataset.route!.length)[0];
+  const template = exact ?? prefix ?? document.querySelector<HTMLTemplateElement>('#sk-today');
+  // 已经在 .app 里，外框由它提供，这里只铺内容占位。
+  return <div className="sk-host" aria-hidden="true" dangerouslySetInnerHTML={{ __html: template?.innerHTML ?? '' }}/>;
 }
 function App() {
   const [route, setRoute] = useState(() => ({ page: getPage(), hash: location.hash }));

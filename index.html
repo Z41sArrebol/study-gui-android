@@ -9,19 +9,391 @@
     <title>今日 · 学习台</title>
   </head>
   <body>
-    <div id="root">
-      <div class="boot-skeleton" aria-hidden="true">
-        <div class="boot-frame">
-          <div class="skeleton-page">
-            <div class="sk-row"><div class="sk-col"><div class="sk sk-line wide"></div><div class="sk sk-line narrow"></div></div><div class="sk sk-circle"></div></div>
-            <div class="sk sk-card"></div>
-            <div class="sk-days"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
-            <div class="sk sk-panel"><div class="sk sk-line"></div><div class="sk sk-task"></div><div class="sk sk-task mid"></div><div class="sk sk-task short"></div></div>
-            <div class="sk sk-nav"></div>
+    <div id="root"></div>
+
+    <!-- 每个页面一份骨架，启动阶段和 Suspense 回退共用。data-route 用来把地址哈希映射到对应骨架。 -->
+    <template id="sk-today" data-route="">
+      <div class="sk-page" data-page="today">
+        <div class="sk-row between">
+          <div class="sk-col"><div class="sk sk-line xl w-60"></div><div class="sk sk-line w-80"></div></div>
+          <div class="sk-row"><div class="sk sk-circle sz-44"></div><div class="sk sk-circle sz-39"></div></div>
+        </div>
+        <div class="sk sk-course"></div>
+        <div class="sk-week">
+          <div class="sk-row between"><div class="sk sk-line w-40"></div><div class="sk-row"><div class="sk sk-arrow"></div><div class="sk sk-arrow"></div></div></div>
+          <div class="sk-grid g7 gap-8"><div class="sk sk-day"></div><div class="sk sk-day"></div><div class="sk sk-day"></div><div class="sk sk-day"></div><div class="sk sk-day"></div><div class="sk sk-day"></div><div class="sk sk-day"></div></div>
+        </div>
+        <div class="sk-panel">
+          <div class="sk sk-filters"></div>
+          <div class="sk sk-line s w-20"></div>
+          <div class="sk-task"><div class="sk sk-check"></div><div class="sk-col"><div class="sk sk-line w-80"></div><div class="sk sk-line s w-40"></div></div></div>
+          <div class="sk-task"><div class="sk sk-check"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-50"></div></div></div>
+          <div class="sk sk-line s w-20"></div>
+          <div class="sk-task"><div class="sk sk-check"></div><div class="sk-col"><div class="sk sk-line w-90"></div></div></div>
+          <div class="sk-task"><div class="sk sk-check"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-30"></div></div></div>
+          <div class="sk-foot"><div class="sk-row between"><div class="sk sk-line s w-40"></div><div class="sk sk-track w-20"></div></div></div>
+        </div>
+      </div>
+      <div class="sk-bar"><div class="sk sk-nav"></div><div class="sk sk-add"></div></div>
+    </template>
+
+    <template id="sk-courses" data-route="courses">
+      <div class="sk-page" data-page="courses">
+        <div class="sk-row between"><div class="sk sk-line xl w-40"></div><div class="sk sk-circle sz-34"></div></div>
+        <div class="sk-row between">
+          <div class="sk-row"><div class="sk sk-chip"></div><div class="sk sk-chip"></div><div class="sk sk-chip"></div></div>
+          <div class="sk sk-circle sz-36"></div>
+        </div>
+        <div class="sk-notebooks">
+          <div class="sk-box sk-notebook"><div class="sk sk-ring left"></div><div class="sk sk-ring right"></div><div class="sk sk-sticker"></div><div class="sk sk-line l w-30"></div><div class="sk sk-line s w-20"></div></div>
+          <div class="sk-box sk-notebook"><div class="sk sk-ring left"></div><div class="sk sk-ring right"></div><div class="sk sk-sticker"></div><div class="sk sk-line l w-30"></div><div class="sk sk-line s w-20"></div></div>
+          <div class="sk-box sk-notebook"><div class="sk sk-ring left"></div><div class="sk sk-ring right"></div><div class="sk sk-sticker"></div><div class="sk sk-line l w-30"></div><div class="sk sk-line s w-20"></div></div>
+        </div>
+      </div>
+      <div class="sk-bar"><div class="sk sk-nav"></div></div>
+      <div class="sk-toolbar"><div class="sk sk-switch"></div></div>
+    </template>
+
+    <template id="sk-course-detail" data-route="course">
+      <div class="sk-page" data-page="course-detail">
+        <div class="sk-row between"><div class="sk sk-circle sz-36"></div><div class="sk sk-line xl w-40"></div><div class="sk sk-circle sz-36"></div></div>
+        <div class="sk-box sk-progress">
+          <div class="sk sk-sticker"></div>
+          <div class="sk-row between"><div class="sk sk-line xl w-20"></div><div class="sk sk-line s w-40"></div></div>
+          <div class="sk sk-track"></div>
+          <div class="sk-stats"><div class="sk sk-line s w-20"></div><div class="sk sk-line s w-20"></div><div class="sk sk-line s w-20"></div><div class="sk sk-line s w-20"></div></div>
+        </div>
+        <div class="sk-row between">
+          <div class="sk-row"><div class="sk sk-chip"></div><div class="sk sk-chip"></div><div class="sk sk-chip"></div></div>
+          <div class="sk sk-line s w-20"></div>
+        </div>
+        <div class="sk-lectures">
+          <div class="sk-box sk-lecture">
+            <div class="sk-row between"><div class="sk sk-line l w-50"></div><div class="sk-meta"><div class="sk sk-line s w-full"></div><div class="sk sk-line s w-80"></div></div></div>
+            <div class="sk-lesson"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-30"></div></div></div>
+            <div class="sk-lesson"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-30"></div></div></div>
+          </div>
+          <div class="sk-box sk-lecture">
+            <div class="sk-row between"><div class="sk sk-line l w-40"></div><div class="sk-meta"><div class="sk sk-line s w-full"></div><div class="sk sk-line s w-80"></div></div></div>
+            <div class="sk-lesson"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-50"></div><div class="sk sk-line s w-30"></div></div></div>
+            <div class="sk-lesson"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-70"></div></div></div>
+          </div>
+          <div class="sk-box sk-lecture">
+            <div class="sk-row between"><div class="sk sk-line l w-60"></div><div class="sk-meta"><div class="sk sk-line s w-full"></div><div class="sk sk-line s w-80"></div></div></div>
           </div>
         </div>
       </div>
-    </div>
+    </template>
+
+    <template id="sk-review" data-route="review">
+      <div class="sk-page" data-page="review">
+        <div class="sk-row sk-head"><div class="sk-col"><div class="sk sk-line xl w-50"></div><div class="sk sk-line s w-70"></div></div></div>
+        <div class="sk sk-seg"></div>
+        <div class="sk-grid g2">
+          <div class="sk-box sk-hero"><div class="sk sk-line s w-40"></div><div class="sk sk-line xl w-50"></div><div class="sk sk-line s w-60"></div></div>
+          <div class="sk-box sk-hero"><div class="sk sk-line s w-40"></div><div class="sk sk-line xl w-60"></div><div class="sk sk-line s w-50"></div></div>
+        </div>
+        <div class="sk-grid g3 gap-8"><div class="sk sk-metric"></div><div class="sk sk-metric"></div><div class="sk sk-metric"></div></div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-40"></div>
+          <div class="sk-trend"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        </div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-30"></div>
+          <div class="sk-row"><div class="sk sk-pill w-20"></div><div class="sk sk-pill w-30"></div><div class="sk sk-pill w-20"></div></div>
+          <div class="sk sk-search"></div>
+          <div class="sk sk-line s w-20"></div>
+          <div class="sk-history"><div class="sk sk-icon"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-50"></div></div></div>
+        </div>
+      </div>
+      <div class="sk-bar"><div class="sk sk-nav"></div></div>
+    </template>
+
+    <template id="sk-daily" data-route="daily">
+      <div class="sk-page" data-page="daily">
+        <div class="sk-row sk-head"><div class="sk sk-circle sz-36"></div><div class="sk-col"><div class="sk sk-line xl w-40"></div><div class="sk sk-line s w-70"></div></div><div class="sk sk-circle sz-36"></div></div>
+        <div class="sk-box sk-daily-hero">
+          <div class="sk sk-line s w-30"></div>
+          <div class="sk sk-line l w-80"></div>
+          <div class="sk sk-line l w-50"></div>
+          <div class="sk sk-pill w-20"></div>
+          <div class="sk-row"><div class="sk sk-pill w-30"></div><div class="sk sk-pill w-30"></div><div class="sk sk-pill w-30"></div></div>
+          <div class="sk sk-line s w-40"></div>
+        </div>
+        <div class="sk-grid g2"><div class="sk sk-metric"></div><div class="sk sk-metric"></div><div class="sk sk-metric"></div><div class="sk sk-metric"></div></div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-30"></div>
+          <div class="sk-history"><div class="sk sk-line s w-10"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-30"></div></div><div class="sk sk-circle sz-20"></div></div>
+          <div class="sk-history"><div class="sk sk-line s w-10"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-30"></div></div><div class="sk sk-circle sz-20"></div></div>
+          <div class="sk-history"><div class="sk sk-line s w-10"></div><div class="sk-col"><div class="sk sk-line w-80"></div><div class="sk sk-line s w-30"></div></div><div class="sk sk-circle sz-20"></div></div>
+        </div>
+      </div>
+    </template>
+
+    <template id="sk-problems" data-route="problems">
+      <div class="sk-page" data-page="problems">
+        <div class="sk-row sk-head"><div class="sk sk-circle sz-36"></div><div class="sk-col"><div class="sk sk-line xl w-50"></div><div class="sk sk-line s w-70"></div></div></div>
+        <div class="sk-box">
+          <div class="sk-row"><div class="sk sk-line xl w-30"></div><div class="sk sk-line s w-30"></div></div>
+          <div class="sk sk-track"></div>
+        </div>
+        <div class="sk sk-search"></div>
+        <div class="sk sk-seg"></div>
+        <div class="sk-modules">
+          <div class="sk-box sk-module">
+            <div class="sk-module-head"><div class="sk-col"><div class="sk sk-line l w-50"></div><div class="sk sk-line s w-40"></div></div><div class="sk sk-circle sz-24"></div></div>
+            <div class="sk-module-row"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-40"></div></div></div>
+            <div class="sk-module-row"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-50"></div></div></div>
+            <div class="sk-module-row"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-80"></div><div class="sk sk-line s w-30"></div></div></div>
+          </div>
+          <div class="sk-box sk-module">
+            <div class="sk-module-head"><div class="sk-col"><div class="sk sk-line l w-40"></div><div class="sk sk-line s w-50"></div></div><div class="sk sk-circle sz-24"></div></div>
+            <div class="sk-module-row"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-40"></div></div></div>
+            <div class="sk-module-row"><div class="sk sk-check sm"></div><div class="sk-col"><div class="sk sk-line w-50"></div><div class="sk sk-line s w-30"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="sk-notes" data-route="notes">
+      <div class="sk-page" data-page="notes">
+        <div class="sk-row sk-head"><div class="sk sk-circle sz-36"></div><div class="sk-col"><div class="sk sk-line xl w-40"></div><div class="sk sk-line s w-60"></div></div></div>
+        <div class="sk sk-search"></div>
+        <div class="sk-row"><div class="sk sk-pill w-20"></div><div class="sk sk-pill w-30"></div><div class="sk sk-pill w-20"></div><div class="sk sk-pill w-30"></div></div>
+        <div class="sk-notes">
+          <div class="sk-box sk-note"><div class="sk sk-cover"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-40"></div></div><div class="sk sk-circle sz-20"></div></div>
+          <div class="sk-box sk-note"><div class="sk sk-cover"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-50"></div></div><div class="sk sk-circle sz-20"></div></div>
+          <div class="sk-box sk-note"><div class="sk sk-cover"></div><div class="sk-col"><div class="sk sk-line w-80"></div><div class="sk sk-line s w-30"></div></div><div class="sk sk-circle sz-20"></div></div>
+          <div class="sk-box sk-note"><div class="sk sk-cover"></div><div class="sk-col"><div class="sk sk-line w-50"></div><div class="sk sk-line s w-40"></div></div><div class="sk sk-circle sz-20"></div></div>
+        </div>
+      </div>
+    </template>
+
+    <template id="sk-note" data-route="note">
+      <div class="sk-page" data-page="note">
+        <div class="sk-box sk-reader-head"><div class="sk sk-circle sz-35"></div><div class="sk sk-line s w-30"></div><div class="sk sk-circle sz-35"></div></div>
+        <div class="sk sk-line xl w-70"></div>
+        <div class="sk-para"><div class="sk sk-line w-full"></div><div class="sk sk-line w-full"></div><div class="sk sk-line w-90"></div><div class="sk sk-line w-60"></div></div>
+        <div class="sk sk-line l w-40"></div>
+        <div class="sk-para"><div class="sk sk-line w-full"></div><div class="sk sk-line w-80"></div></div>
+        <div class="sk sk-code"></div>
+        <div class="sk-para"><div class="sk sk-line w-full"></div><div class="sk sk-line w-70"></div></div>
+      </div>
+    </template>
+
+    <template id="sk-usage" data-route="usage">
+      <div class="sk-page" data-page="usage">
+        <div class="sk-row sk-head"><div class="sk sk-circle sz-36"></div><div class="sk-col"><div class="sk sk-line xl w-50"></div><div class="sk sk-line s w-70"></div></div></div>
+        <div class="sk-grid g7 gap-4"><div class="sk sk-uday"></div><div class="sk sk-uday"></div><div class="sk sk-uday"></div><div class="sk sk-uday"></div><div class="sk sk-uday"></div><div class="sk sk-uday"></div><div class="sk sk-uday"></div></div>
+        <div class="sk-box sk-total">
+          <div class="sk sk-line s w-30"></div>
+          <div class="sk sk-big"></div>
+          <div class="sk sk-line s w-50"></div>
+          <div class="sk sk-track"></div>
+        </div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-30"></div>
+          <div class="sk sk-line w-full"></div>
+          <div class="sk sk-line w-80"></div>
+        </div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-30"></div>
+          <div class="sk-app"><div class="sk-row"><div class="sk sk-letter"></div><div class="sk-col"><div class="sk sk-line w-40"></div><div class="sk sk-line s w-20"></div></div><div class="sk sk-line s w-10"></div></div><div class="sk sk-track"></div><div class="sk-row"><div class="sk sk-pill w-20"></div><div class="sk sk-pill w-20"></div><div class="sk sk-pill w-20"></div></div></div>
+        </div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-30"></div>
+          <div class="sk-trend sm"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        </div>
+      </div>
+    </template>
+
+    <template id="sk-settings" data-route="settings">
+      <div class="sk-page" data-page="settings">
+        <div class="sk-row sk-head"><div class="sk sk-circle sz-36"></div><div class="sk-col"><div class="sk sk-line xl w-40"></div><div class="sk sk-line s w-60"></div></div></div>
+        <div class="sk-box sk-sync"><div class="sk"></div><div class="sk-col"><div class="sk sk-line w-50"></div><div class="sk sk-line s w-80"></div></div><div class="sk sk-line s w-10"></div></div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-30"></div>
+          <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-input"></div></div>
+          <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-input"></div></div>
+          <div class="sk sk-button"></div>
+        </div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-30"></div>
+          <div class="sk-row between"><div class="sk-col"><div class="sk sk-line w-40"></div><div class="sk sk-line s w-60"></div></div><div class="sk sk-pill w-20"></div></div>
+          <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-input"></div></div>
+        </div>
+        <div class="sk-box">
+          <div class="sk sk-line l w-30"></div>
+          <div class="sk sk-line w-full"></div>
+          <div class="sk sk-line w-80"></div>
+          <div class="sk sk-button"></div>
+        </div>
+      </div>
+    </template>
+
+    <template id="sk-tools" data-route="tools">
+      <div class="sk-page" data-page="tools">
+        <div class="sk-row sk-head"><div class="sk sk-circle sz-36"></div><div class="sk-col"><div class="sk sk-line xl w-40"></div><div class="sk sk-line s w-70"></div></div></div>
+        <div class="sk-box sk-daynote">
+          <div class="sk-row between"><div class="sk sk-line s w-20"></div><div class="sk sk-pill w-40"></div></div>
+          <div class="sk sk-textarea"></div>
+          <div class="sk sk-line s w-20"></div>
+        </div>
+        <div class="sk-tools">
+          <div class="sk-box sk-tool"><div class="sk sk-icon"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-50"></div></div></div>
+          <div class="sk-box sk-tool"><div class="sk sk-icon"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-50"></div></div></div>
+          <div class="sk-box sk-tool"><div class="sk sk-icon"></div><div class="sk-col"><div class="sk sk-line w-70"></div><div class="sk sk-line s w-40"></div></div></div>
+          <div class="sk-box sk-tool"><div class="sk sk-icon"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-50"></div></div></div>
+          <div class="sk-box sk-tool wide"><div class="sk sk-icon"></div><div class="sk-col"><div class="sk sk-line w-30"></div><div class="sk sk-line s w-50"></div></div></div>
+        </div>
+      </div>
+    </template>
+
+    <template id="sk-finance" data-route="finance">
+      <div class="sk-page" data-page="finance">
+        <div class="sk-row between"><div class="sk sk-circle sz-35"></div><div class="sk sk-line l w-30"></div><div class="sk sk-circle sz-35"></div></div>
+        <div class="sk-row between"><div class="sk sk-line s w-40"></div><div class="sk sk-line s w-20"></div></div>
+        <div class="sk-col sk-overview">
+          <div class="sk sk-month"></div>
+          <div class="sk sk-line w-20"></div>
+          <div class="sk sk-money"></div>
+          <div class="sk-row"><div class="sk sk-line s w-30"></div><div class="sk sk-line s w-30"></div></div>
+        </div>
+        <div class="sk sk-ledger">
+          <div class="sk sk-line s w-30"></div>
+          <div class="sk sk-line xl w-50"></div>
+          <div class="sk-row between"><div class="sk sk-line s w-20"></div><div class="sk sk-circle sz-20"></div></div>
+        </div>
+        <div class="sk-drawer">
+          <div class="sk sk-handle"></div>
+          <div class="sk-grid g4 gap-12">
+            <div class="sk-col center"><div class="sk sk-shortcut"></div><div class="sk sk-line s w-60"></div></div>
+            <div class="sk-col center"><div class="sk sk-shortcut"></div><div class="sk sk-line s w-60"></div></div>
+            <div class="sk-col center"><div class="sk sk-shortcut"></div><div class="sk sk-line s w-60"></div></div>
+            <div class="sk-col center"><div class="sk sk-shortcut"></div><div class="sk sk-line s w-60"></div></div>
+          </div>
+          <div class="sk-row between"><div class="sk sk-line l w-30"></div><div class="sk sk-line s w-20"></div></div>
+          <div class="sk sk-propbar"></div>
+          <div class="sk-row"><div class="sk sk-line s w-20"></div><div class="sk sk-line s w-20"></div><div class="sk sk-line s w-20"></div></div>
+          <div class="sk-row between"><div class="sk sk-line l w-30"></div><div class="sk sk-line s w-10"></div></div>
+          <div class="sk-entry"><div class="sk sk-symbol"></div><div class="sk-col"><div class="sk sk-line w-50"></div><div class="sk sk-line s w-30"></div></div><div class="sk sk-line w-20"></div></div>
+        </div>
+      </div>
+      <div class="sk-bar"><div class="sk sk-nav"></div><div class="sk sk-add"></div></div>
+    </template>
+
+    <template id="sk-finance-stats" data-route="finance/stats">
+      <div class="sk-page" data-page="finance-stats">
+        <div class="sk-row between"><div class="sk sk-circle sz-35"></div><div class="sk sk-line l w-30"></div><div class="sk sk-circle sz-35"></div></div>
+        <div class="sk-row between"><div class="sk sk-line s w-40"></div><div class="sk sk-line s w-20"></div></div>
+        <div class="sk sk-month"></div>
+        <div class="sk sk-seg"></div>
+        <div class="sk-row"><div class="sk sk-line s w-10"></div><div class="sk sk-line s w-10"></div></div>
+        <div class="sk sk-line xl w-40"></div>
+        <div class="sk sk-line s w-40"></div>
+        <div class="sk sk-chart"></div>
+        <div class="sk-box sk-breakdown">
+          <div class="sk-row between"><div class="sk sk-line l w-30"></div><div class="sk sk-circle sz-20"></div></div>
+          <div class="sk sk-propbar"></div>
+          <div class="sk-row"><div class="sk sk-line s w-20"></div><div class="sk sk-line s w-20"></div><div class="sk sk-line s w-20"></div></div>
+          <div class="sk-history"><div class="sk sk-circle sz-20"></div><div class="sk-col"><div class="sk sk-line w-40"></div><div class="sk sk-line s w-20"></div></div><div class="sk sk-line s w-10"></div></div>
+          <div class="sk-history"><div class="sk sk-circle sz-20"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-20"></div></div><div class="sk sk-line s w-10"></div></div>
+        </div>
+      </div>
+      <div class="sk-bar"><div class="sk sk-nav"></div><div class="sk sk-add"></div></div>
+    </template>
+
+    <template id="sk-finance-records" data-route="finance/records">
+      <div class="sk-page" data-page="finance-records">
+        <div class="sk-row between"><div class="sk sk-circle sz-35"></div><div class="sk sk-line l w-30"></div><div class="sk sk-circle sz-35"></div></div>
+        <div class="sk-row between"><div class="sk sk-line s w-40"></div><div class="sk sk-line s w-20"></div></div>
+        <div class="sk sk-search"></div>
+        <div class="sk-box sk-query">
+          <div class="sk-grid g2 gap-12">
+            <div class="sk-col"><div class="sk sk-line s w-40"></div><div class="sk sk-line w-70"></div></div>
+            <div class="sk-col"><div class="sk sk-line s w-40"></div><div class="sk sk-line w-70"></div></div>
+          </div>
+          <div class="sk-grid g2 gap-12">
+            <div class="sk-col"><div class="sk sk-line s w-40"></div><div class="sk sk-line w-60"></div></div>
+            <div class="sk-col"><div class="sk sk-line s w-40"></div><div class="sk sk-line w-60"></div></div>
+          </div>
+        </div>
+        <div class="sk-row between"><div class="sk sk-line s w-20"></div><div class="sk sk-line s w-40"></div></div>
+        <div class="sk sk-line s w-20"></div>
+        <div class="sk-entry"><div class="sk sk-symbol"></div><div class="sk-col"><div class="sk sk-line w-50"></div><div class="sk sk-line s w-30"></div></div><div class="sk sk-line w-20"></div></div>
+        <div class="sk-entry"><div class="sk sk-symbol"></div><div class="sk-col"><div class="sk sk-line w-60"></div><div class="sk sk-line s w-30"></div></div><div class="sk sk-line w-20"></div></div>
+        <div class="sk-entry"><div class="sk sk-symbol"></div><div class="sk-col"><div class="sk sk-line w-40"></div><div class="sk sk-line s w-30"></div></div><div class="sk sk-line w-20"></div></div>
+      </div>
+      <div class="sk-bar"><div class="sk sk-nav"></div><div class="sk sk-add"></div></div>
+    </template>
+
+    <template id="sk-finance-export" data-route="finance/export">
+      <div class="sk-page" data-page="finance-export">
+        <div class="sk-row between"><div class="sk sk-circle sz-35"></div><div class="sk sk-line l w-30"></div><div class="sz-35"></div></div>
+        <div class="sk-row between"><div class="sk sk-line s w-40"></div><div class="sk sk-line s w-20"></div></div>
+        <div class="sk-col">
+          <div class="sk sk-line l w-40"></div>
+          <div class="sk sk-line w-80"></div>
+          <div class="sk sk-line w-60"></div>
+        </div>
+        <div class="sk-box sk-query">
+          <div class="sk-grid g2 gap-12">
+            <div class="sk-col"><div class="sk sk-line s w-40"></div><div class="sk sk-line w-70"></div></div>
+            <div class="sk-col"><div class="sk sk-line s w-40"></div><div class="sk sk-line w-70"></div></div>
+          </div>
+          <div class="sk-grid g2 gap-12">
+            <div class="sk-col"><div class="sk sk-line s w-40"></div><div class="sk sk-line w-60"></div></div>
+            <div class="sk-col"><div class="sk sk-line s w-40"></div><div class="sk sk-line w-60"></div></div>
+          </div>
+        </div>
+        <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-input"></div></div>
+        <div class="sk-box">
+          <div class="sk-row between"><div class="sk sk-line s w-30"></div><div class="sk sk-line w-30"></div></div>
+          <div class="sk-row between"><div class="sk sk-line s w-20"></div><div class="sk sk-line w-30"></div></div>
+          <div class="sk-row between"><div class="sk sk-line s w-20"></div><div class="sk sk-line w-30"></div></div>
+        </div>
+        <div class="sk sk-button"></div>
+        <div class="sk sk-line s w-60 sk-center"></div>
+      </div>
+      <div class="sk-bar"><div class="sk sk-nav"></div><div class="sk sk-add"></div></div>
+    </template>
+
+    <template id="sk-finance-edit" data-route="finance/edit">
+      <div class="sk-page" data-page="finance-edit">
+        <div class="sk-row between"><div class="sk sk-circle sz-35"></div><div class="sk sk-line l w-30"></div><div class="sk sk-circle sz-35"></div></div>
+        <div class="sk-row between"><div class="sk sk-line s w-40"></div><div class="sk sk-line s w-20"></div></div>
+        <div class="sk sk-seg"></div>
+        <div class="sk-col sk-overview">
+          <div class="sk sk-line s w-20"></div>
+          <div class="sk sk-money"></div>
+        </div>
+        <div class="sk-col sk-overview">
+          <div class="sk sk-line s w-20"></div>
+          <div class="sk-cats"><div class="sk sk-cat"></div><div class="sk sk-cat"></div><div class="sk sk-cat"></div><div class="sk sk-cat"></div><div class="sk sk-cat"></div><div class="sk sk-cat"></div><div class="sk sk-cat"></div></div>
+        </div>
+        <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-input"></div></div>
+        <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-textarea sm"></div></div>
+        <div class="sk sk-button sk-primary"></div>
+      </div>
+    </template>
+
+    <script>
+      // 启动骨架：JS 载入前按当前哈希挑一份模板，避免首屏用错页面的占位布局。
+      (function () {
+        var templates = Array.prototype.slice.call(document.querySelectorAll('template[data-route]'));
+        var key = location.hash.slice(1);
+        var exact = templates.filter(function (item) { return item.dataset.route === key; })[0];
+        var prefix = templates
+          .filter(function (item) { return key.indexOf(item.dataset.route + '/') === 0; })
+          .sort(function (a, b) { return b.dataset.route.length - a.dataset.route.length; })[0];
+        var picked = exact || prefix || document.getElementById('sk-today');
+        var frame = document.createElement('div');
+        frame.className = 'boot-skeleton';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.innerHTML = '<div class="boot-frame" data-page="' + picked.id.slice(3) + '">' + picked.innerHTML + '</div>';
+        document.getElementById('root').appendChild(frame);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
