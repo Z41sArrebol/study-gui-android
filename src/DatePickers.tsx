@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { dateKey, shiftDate } from './data';
+import { registerOverlayCloser } from './Workspace';
 import './date-pickers.css';
 
 const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
@@ -105,6 +106,11 @@ export function MonthPicker({ month, onChange }: { month: string; onChange: (mon
   const panelId = useId();
 
   useEffect(() => {
+    if (!open) return;
+    return registerOverlayCloser(() => setOpen(false));
+  }, [open]);
+
+  useEffect(() => {
     setYear(Number(month.slice(0, 4)));
   }, [month]);
 
@@ -190,11 +196,12 @@ export function FloatingDatePicker({
 
   useEffect(() => {
     if (!open) return;
+    const unregister = registerOverlayCloser(() => setOpen(false));
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
     };
     window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
+    return () => { unregister(); window.removeEventListener('keydown', close); };
   }, [open]);
 
   const layer = open ? (
@@ -262,6 +269,11 @@ export function DateRangePicker({
   const [draft, setDraft] = useState<{ from: string; to: string } | null>({ from, to });
   const [anchor, setAnchor] = useState<string | null>(null);
   const panelId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    return registerOverlayCloser(() => setOpen(false));
+  }, [open]);
 
   useEffect(() => {
     if (!open) setMonth(from.slice(0, 7));

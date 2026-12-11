@@ -16,7 +16,7 @@
       <div class="sk-page" data-page="today">
         <div class="sk-row between">
           <div class="sk-col"><div class="sk sk-line xl w-60"></div><div class="sk sk-line w-80"></div></div>
-          <div class="sk-row"><div class="sk sk-circle sz-44"></div><div class="sk sk-circle sz-39"></div></div>
+          <div class="sk-row"><div class="sk sk-circle sz-44"></div><div class="sk sk-pill w-20"></div></div>
         </div>
         <div class="sk sk-course"></div>
         <div class="sk-week">
@@ -40,6 +40,7 @@
     <template id="sk-courses" data-route="courses">
       <div class="sk-page" data-page="courses">
         <div class="sk-row between"><div class="sk sk-line xl w-40"></div><div class="sk sk-circle sz-34"></div></div>
+        <div class="sk sk-pace"></div>
         <div class="sk-row between">
           <div class="sk-row"><div class="sk sk-chip"></div><div class="sk sk-chip"></div><div class="sk sk-chip"></div></div>
           <div class="sk sk-circle sz-36"></div>
@@ -216,11 +217,7 @@
           <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-input"></div></div>
           <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-input"></div></div>
           <div class="sk sk-button"></div>
-        </div>
-        <div class="sk-box">
-          <div class="sk sk-line l w-30"></div>
-          <div class="sk-row between"><div class="sk-col"><div class="sk sk-line w-40"></div><div class="sk sk-line s w-60"></div></div><div class="sk sk-pill w-20"></div></div>
-          <div class="sk-field"><div class="sk sk-line s w-20"></div><div class="sk sk-input"></div></div>
+          <div class="sk sk-button"></div>
         </div>
         <div class="sk-box">
           <div class="sk sk-line l w-30"></div>
@@ -380,6 +377,9 @@
     <script>
       // 启动骨架：JS 载入前按当前哈希挑一份模板，避免首屏用错页面的占位布局。
       (function () {
+        if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+          document.documentElement.classList.add('is-native');
+        }
         var templates = Array.prototype.slice.call(document.querySelectorAll('template[data-route]'));
         var key = location.hash.slice(1);
         var exact = templates.filter(function (item) { return item.dataset.route === key; })[0];

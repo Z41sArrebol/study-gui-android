@@ -140,6 +140,28 @@ export function demoLedger(): Ledger {
   });
   return { mode: "demo", personal: [], demo };
 }
+
+export function isValidLedger(data: unknown): data is Ledger {
+  if (!data || typeof data !== "object") return false;
+  const candidate = data as Partial<Ledger>;
+  const validEntry = (entry: Entry) =>
+    entry &&
+    typeof entry.id === "string" &&
+    (entry.kind === "expense" || entry.kind === "income") &&
+    Number.isSafeInteger(entry.cents) &&
+    entry.cents > 0 &&
+    categories[entry.kind].includes(entry.category) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(entry.date) &&
+    typeof entry.note === "string";
+  return (
+    (candidate.mode === "demo" || candidate.mode === "personal") &&
+    Array.isArray(candidate.personal) &&
+    Array.isArray(candidate.demo) &&
+    candidate.personal.every(validEntry) &&
+    candidate.demo.every(validEntry)
+  );
+}
+
 export function csv(entries: Entry[]) {
   const cell = (value: string) => {
     const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;

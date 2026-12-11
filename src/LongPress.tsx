@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { X } from 'lucide-react';
+import { registerOverlayCloser } from './Workspace';
 import './long-press.css';
 
 export function useLongPress(onLongPress: () => void) {
@@ -58,10 +59,13 @@ export function GlassMenu({ title, description, children, actions, onClose }: {
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const dialog = dialogRef.current;
     dialog?.showModal();
-    return () => dialog?.close();
+    const unregister = registerOverlayCloser(() => closeRef.current());
+    return () => { unregister(); dialog?.close(); };
   }, []);
 
   return <dialog ref={dialogRef} className="glass-menu" aria-label={title} onCancel={onClose} onClose={onClose} onClick={event => { if (event.target === dialogRef.current) onClose(); }}>

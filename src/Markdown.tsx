@@ -2,9 +2,12 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { remarkNoteAnchors, extractNoteSections } from './noteAnchors';
 import MermaidBlock from './MermaidBlock';
 import type { Components } from 'react-markdown';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
+
+export { extractNoteSections };
 
 function CodeBlock({ children, className }: { children?: ReactNode; className?: string }) {
   const code = String(children).replace(/\r\n/g, '\n');
@@ -14,16 +17,12 @@ function CodeBlock({ children, className }: { children?: ReactNode; className?: 
   return <code className={className}>{children}</code>;
 }
 
-export default function Markdown({ content }: { content: string }) {
-  const headings: string[] = [];
-  return <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} components={{
-    h2: ({ children }) => {
-      const text = String(children);
-      const index = headings.includes(text) ? headings.indexOf(text) : headings.push(text) - 1;
-      return <h2 id={`note-section-${index}`}>{children}</h2>;
-    },
+function MarkdownView({ content }: { content: string }) {
+  return <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath, remarkNoteAnchors]} rehypePlugins={[rehypeKatex]} components={{
     a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>,
     table: ({ children }) => <div className="note-table"><table>{children}</table></div>,
     code: CodeBlock as Components['code'],
   }}>{content}</ReactMarkdown>;
 }
+
+export default memo(MarkdownView);

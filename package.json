@@ -6,12 +6,15 @@
   "scripts": {
     "content": "node scripts/generate-content.mjs",
     "dev": "vite --host 0.0.0.0 --port 5178 --strictPort",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test tests/core.test.mjs",
+    "live:apk": "node scripts/sync-live.mjs",
+    "live:watch": "node scripts/watch-adb.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.1.1",
     "@capacitor/app": "^9.0.2",
-    "@capacitor/cli": "8.6.3",
+    "@capacitor/cli": "9.1.1",
     "@capacitor/core": "9.1.1",
     "lucide-react": "1.68.0",
     "mermaid": "^11.17.2",

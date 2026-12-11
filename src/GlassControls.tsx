@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Clock3, X } from 'lucide-react';
+import { registerOverlayCloser } from './Workspace';
 import './glass-controls.css';
 
 type Option = { value: string; label: string };
@@ -16,11 +17,12 @@ export function GlassSelect({ value, options, onChange, label, className = '' }:
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
+    const unregister = registerOverlayCloser(() => setOpen(false));
     const close = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape); };
+    return () => { unregister(); document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape); };
   }, [open]);
   return <div className={`glass-select ${open ? 'is-open' : ''} ${className}`} ref={root}>
     <button type="button" aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}><span>{options.find(option => option.value === value)?.label ?? value}</span><ChevronDown size={15}/></button>
@@ -93,6 +95,10 @@ export function GlassTimePicker({ value, onChange, portalRoot }: { value: string
   const [draft, setDraft] = useState(value || '09:00');
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (open && !portalRoot) dialog.current?.showModal(); }, [open, portalRoot]);
+  useEffect(() => {
+    if (!open) return;
+    return registerOverlayCloser(() => setOpen(false));
+  }, [open]);
   function show() { setDraft(value || '09:00'); setOpen(true); }
   const picker = <div className="glass-time-card" role="dialog" aria-modal="true" aria-label="选择具体时间">
     <header><span><Clock3 size={17}/>选择时间</span><button type="button" aria-label="关闭时间选择" onClick={() => setOpen(false)}><X size={17}/></button></header>

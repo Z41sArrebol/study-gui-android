@@ -1,35 +1,30 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, BookOpenCheck, Check, ChevronDown, Flag, MapPin, RotateCcw, Search, Undo2, X } from 'lucide-react';
-import courseData from './courses.json';
 import GlassToast from './GlassToast';
 import { GlassMenu, useLongPress } from './LongPress';
 import { GlassSelect } from './GlassControls';
 import './course-detail.css';
+import {
+  courseIcon,
+  courseTitle,
+  getCourseStats,
+  isLessonDone,
+  lecturesByCourse,
+  lessonRecord,
+  loadCourseProgress,
+  localDate,
+  progressKey,
+  writeLastLearning,
+  type CourseId,
+  type CourseProgress,
+  type Lesson,
+  type LessonRecord,
+  type Part,
+} from './courseProgress';
 
-type Part = { title: string; seconds: number };
-type Lesson = { id: string; title: string; seconds: number; parts: Part[] };
-type Lecture = { label: string; title: string; lessons: Lesson[] };
-export type CourseId = 'network' | 'os' | 'math';
-export type LessonRecord = {
-  parts: Record<string, string>;
-  completedAt?: string;
-  practice?: boolean;
-  revisit?: boolean;
-  reviews: string[];
-  positionSeconds?: number;
-  positionPart?: number;
-};
-export type CourseProgress = Record<string, LessonRecord>;
+export type { CourseId, CourseProgress, LessonRecord } from './courseProgress';
+export { courseIcon, courseTitle, getCourseStats, isLessonDone, lecturesByCourse, lessonRecord, loadCourseProgress, progressKey } from './courseProgress';
 
-export const lecturesByCourse = courseData as Record<CourseId, Lecture[]>;
-export const courseTitle: Record<CourseId, string> = { network: '计算机网络', os: '操作系统', math: '数学 30 讲' };
-export const courseIcon: Record<CourseId, string> = { network: '/icon-candidates/network-b.png', os: '/icon-candidates/os-a.png', math: '/icon-candidates/math-b.png' };
-export const progressKey = 'study-mobile:course-progress:v1';
-
-function localDate() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
 function formatDuration(seconds: number) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.round((seconds % 3600) / 60);
@@ -53,62 +48,19 @@ function doneDate(date?: string) {
   return date ? `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日` : '';
 }
 
-export function loadCourseProgress(): CourseProgress {
-  try {
-    const saved = JSON.parse(localStorage.getItem(progressKey) || '{}') as Record<string, unknown>;
-    return Object.fromEntries(Object.entries(saved).map(([id, value]) => {
-      // 兼容早期原型仅保存分 P 数组的数据。
-      if (Array.isArray(value)) return [id, { parts: Object.fromEntries(value.map(part => [String(part), ''])), reviews: [] }];
-      const record = value as Partial<LessonRecord>;
-      return [id, { ...record, parts: record.parts ?? {}, reviews: record.reviews ?? [] }];
-    }));
-  } catch {
-    return {};
-  }
-}
-
-export function lessonRecord(progress: CourseProgress, id: string): LessonRecord {
-  return progress[id] ?? { parts: {}, reviews: [] };
-}
-export function isLessonDone(lesson: Lesson, record: LessonRecord) {
-  return lesson.parts.every((_, index) => String(index + 1) in record.parts);
-}
-export function getCourseStats(courseId: CourseId, progress: CourseProgress) {
-  const lessons = lecturesByCourse[courseId].flatMap(lecture => lecture.lessons);
-  let doneLessons = 0;
-  let doneParts = 0;
-  let doneSeconds = 0;
-  let practiceCount = 0;
-  let reviewCount = 0;
-  for (const lesson of lessons) {
-    const record = lessonRecord(progress, lesson.id);
-    if (isLessonDone(lesson, record)) doneLessons += 1;
-    if (record.practice) practiceCount += 1;
-    reviewCount += record.reviews.length;
-    lesson.parts.forEach((part, index) => {
-      if (!(String(index + 1) in record.parts)) return;
-      doneParts += 1;
-      doneSeconds += part.seconds;
-    });
-  }
-  const totalParts = lessons.reduce((sum, lesson) => sum + lesson.parts.length, 0);
-  const totalSeconds = lessons.reduce((sum, lesson) => sum + lesson.seconds, 0);
-  return { doneLessons, totalLessons: lessons.length, doneParts, totalParts, doneSeconds, totalSeconds, practiceCount, reviewCount, percent: Math.round(doneParts / totalParts * 100) };
-}
-
-function PartEntry({ lesson, part, index, date, onToggle }: { lesson: Lesson; part: Part; index: number; date?: string; onToggle: () => void }) {
+function PartEntry({ lesson, part, index, date, onToggle }: { lesson: Lesson; part: Part; index: number; date?: string | null; onToggle: () => void }) {
   const [details, setDetails] = useState(false);
   const longPress = useLongPress(() => setDetails(true));
-  const done = Boolean(date);
+  const done = date !== null && date !== undefined;
   return <>
     <div className="part-row">
       <label className="lesson-check"><input type="checkbox" checked={done} onChange={onToggle} aria-label={`${done ? '撤销完成' : '完成'}${part.title}`}/><span>{done && <Check size={11} strokeWidth={2.8}/>}</span></label>
       <button type="button" className="part-title" {...longPress} onClick={() => setDetails(true)}>{part.title}</button>
       <span className="part-duration">{formatDuration(part.seconds)}</span>
-      <span className="part-date">{doneDate(date)}</span>
+      <span className="part-date" title={date === '' ? '已完成，日期未知' : undefined}>{date === '' ? '已完成' : doneDate(date ?? undefined)}</span>
     </div>
-    {details && <GlassMenu title={part.title} description={`${lesson.title} · 第 ${index + 1} 段`} onClose={() => setDetails(false)} actions={[{ label: done ? '标记为未完成' : '标记为已完成', active: done, onSelect: onToggle }]}>
-      <dl className="glass-menu-details"><dt>本节时长</dt><dd>{formatDuration(part.seconds)}</dd><dt>完成日期</dt><dd>{date || '尚未完成'}</dd><dt>状态</dt><dd><span className={`glass-menu-status ${done ? 'is-active' : ''}`}>{done ? '已看完' : '待看'}</span></dd></dl>
+    {details && <GlassMenu title={part.title} description={`${lesson.title} · 第 ${index + 1} 段`} onClose={() => setDetails(false)} actions={[{ label: done ? '标记为未完成' : '标记为已完成', active: done, onSelect: () => { onToggle(); setDetails(false); } }]}>
+      <dl className="glass-menu-details"><dt>本节时长</dt><dd>{formatDuration(part.seconds)}</dd><dt>完成日期</dt><dd>{date === '' ? '已完成，日期未知' : date || '尚未完成'}</dd><dt>状态</dt><dd><span className={`glass-menu-status ${done ? 'is-active' : ''}`}>{done ? '已看完' : '待看'}</span></dd></dl>
     </GlassMenu>}
   </>;
 }
@@ -129,15 +81,17 @@ function LessonEntry({ lesson, record, done, open, children, onExpand, onToggle,
     <div className="lesson-row">
       <label className="lesson-check"><input type="checkbox" checked={done} onChange={onToggle} aria-label={`${done ? '撤销完成' : '完成'}${lesson.title}`}/><span>{done && <Check size={11} strokeWidth={2.8}/>}</span></label>
       <button className="lesson-main" aria-expanded={open} {...longPress} onClick={onExpand}>
-        <span className="lesson-title-row">
+        <span className="lesson-text">
           <span className="lesson-title">{lesson.title}</span>
-          <span className="lesson-meta">{lesson.parts.length > 1 && <small>{lesson.parts.length} 段</small>}{formatDuration(lesson.seconds)}</span>
-          <ChevronDown size={14} className={open ? 'part-chevron rotated' : 'part-chevron'}/>
+          {done && record.completedAt && <span className="lesson-done-date"><Check size={11}/>{doneDate(record.completedAt)}看完</span>}
         </span>
-        {done && record.completedAt && <span className="lesson-done-date"><Check size={11}/>{doneDate(record.completedAt)}看完</span>}
+        <span className="lesson-meta">{lesson.parts.length > 1 && <small>{lesson.parts.length} 段</small>}{formatDuration(lesson.seconds)}</span>
+        <ChevronDown size={14} className={open ? 'part-chevron rotated' : 'part-chevron'}/>
       </button>
     </div>
-    {open && children}
+    <div className={`accordion-panel ${open ? 'is-open' : ''}`} {...(!open ? { inert: '' } : {})} aria-hidden={!open}>
+      <div className="accordion-inner">{children}</div>
+    </div>
     {details && <GlassMenu title={lesson.title} description={`${lesson.parts.length} 段 · ${formatDuration(lesson.seconds)}`} onClose={() => setDetails(false)} actions={[
       { label: done ? '整节标记为未完成' : '整节标记为已完成', active: done, onSelect: onToggle },
       { label: record.practice ? '取消已练习' : '标记为已练习', active: record.practice, onSelect: () => onUpdate(current => ({ ...current, practice: !current.practice })) },
@@ -149,7 +103,7 @@ function LessonEntry({ lesson, record, done, open, children, onExpand, onToggle,
   </>;
 }
 
-export default function CourseDetail({ courseId, onBack }: { courseId: CourseId; onBack: () => void }) {
+export default function CourseDetail({ courseId, lessonId = '', onBack }: { courseId: CourseId; lessonId?: string; onBack: () => void }) {
   const lectures = lecturesByCourse[courseId];
   const [progress, setProgress] = useState<CourseProgress>(loadCourseProgress);
   const [expanded, setExpanded] = useState<string[]>([]);
@@ -162,6 +116,7 @@ export default function CourseDetail({ courseId, onBack }: { courseId: CourseId;
   const [positionPart, setPositionPart] = useState('');
   const [formError, setFormError] = useState('');
   const [saveError, setSaveError] = useState('');
+  const locatedRef = useRef('');
   const stats = getCourseStats(courseId, progress);
   const keyword = query.trim().toLowerCase();
   const visibleLectures = useMemo(() => lectures.map(lecture => ({
@@ -176,6 +131,26 @@ export default function CourseDetail({ courseId, onBack }: { courseId: CourseId;
   })).filter(lecture => lecture.lessons.length > 0), [lectures, progress, status, keyword]);
   const allOpen = visibleLectures.length > 0 && visibleLectures.every(lecture => expanded.includes(lecture.label));
 
+  useEffect(() => {
+    locatedRef.current = '';
+    if (!lessonId) return;
+    const lecture = lectures.find(item => item.lessons.some(lesson => lesson.id === lessonId));
+    if (!lecture) return;
+    setExpanded(current => current.includes(lecture.label) ? current : [...current, lecture.label]);
+    setOpenParts(current => current.includes(lessonId) ? current : [...current, lessonId]);
+  }, [courseId, lessonId, lectures]);
+  useEffect(() => {
+    if (!lessonId || locatedRef.current === lessonId) return;
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(`lesson-${CSS.escape(lessonId)}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        locatedRef.current = lessonId;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  });
+
   function updateLesson(id: string, update: (record: LessonRecord) => LessonRecord) {
     const next = { ...progress, [id]: update(lessonRecord(progress, id)) };
     try {
@@ -187,22 +162,28 @@ export default function CourseDetail({ courseId, onBack }: { courseId: CourseId;
     }
   }
   function togglePart(lesson: Lesson, partNumber: number) {
+    writeLastLearning({ courseId, lessonId: lesson.id, part: partNumber });
     updateLesson(lesson.id, record => {
       const parts = { ...record.parts };
-      if (String(partNumber) in parts) delete parts[String(partNumber)];
+      if (Object.prototype.hasOwnProperty.call(parts, String(partNumber))) delete parts[String(partNumber)];
       else parts[String(partNumber)] = localDate();
       const previousCompletedAt = record.completedAt;
-      const done = lesson.parts.every((_, index) => String(index + 1) in parts);
+      const done = lesson.parts.every((_, index) => Object.prototype.hasOwnProperty.call(parts, String(index + 1)));
       // 整节完成日期取首次满足全部分 P 完成的日期，中途撤销不改变首次完成日。
       const completedAt = previousCompletedAt ?? (done ? localDate() : undefined);
       return { ...record, parts, completedAt };
     });
   }
   function toggleLesson(lesson: Lesson) {
+    writeLastLearning({ courseId, lessonId: lesson.id });
     updateLesson(lesson.id, record => {
       if (isLessonDone(lesson, record)) return { ...record, parts: {}, completedAt: undefined };
-      const today = localDate();
-      return { ...record, parts: Object.fromEntries(lesson.parts.map((_, index) => [String(index + 1), today])), completedAt: today };
+      const parts = { ...record.parts };
+      // 整节补齐只给未完成的分 P 填今天，保留已完成分 P 的原有日期。
+      for (let index = 0; index < lesson.parts.length; index += 1) {
+        if (!Object.prototype.hasOwnProperty.call(parts, String(index + 1))) parts[String(index + 1)] = localDate();
+      }
+      return { ...record, parts, completedAt: record.completedAt ?? localDate() };
     });
   }
   function editPosition(lesson: Lesson) {
@@ -223,6 +204,7 @@ export default function CourseDetail({ courseId, onBack }: { courseId: CourseId;
       setFormError('请输入 15:30、1:02:15 或秒数，留空表示清除。');
       return;
     }
+    writeLastLearning({ courseId, lessonId: lesson.id, part: seconds && positionPart ? Number(positionPart) : undefined });
     updateLesson(lesson.id, record => ({
       ...record,
       positionSeconds: seconds || undefined,
@@ -270,35 +252,40 @@ export default function CourseDetail({ courseId, onBack }: { courseId: CourseId;
             <span className="lecture-meta">{formatDuration(lecture.lessons.reduce((sum, lesson) => sum + lesson.seconds, 0))}<small>{doneCount}/{lecture.lessons.length} 节</small></span>
             <ChevronDown size={15} className={isOpen ? 'rotated' : ''}/>
           </button>
-          {isOpen && lecture.lessons.map(lesson => {
-            const record = lessonRecord(progress, lesson.id);
-            const done = isLessonDone(lesson, record);
-            const open = openParts.includes(lesson.id);
-            return <div className={`lesson ${done ? 'is-done' : ''}`} key={lesson.id}>
-              <LessonEntry lesson={lesson} record={record} done={done} open={open} onExpand={() => setOpenParts(current => current.includes(lesson.id) ? current.filter(id => id !== lesson.id) : [...current, lesson.id])} onToggle={() => toggleLesson(lesson)} onUpdate={update => updateLesson(lesson.id, update)}>
-              <div className="lesson-details">
-                {lesson.parts.length > 1 && <div className="lesson-part-list">{lesson.parts.map((part, index) => {
-                  const date = record.parts[String(index + 1)] || record.completedAt;
-                  return <PartEntry key={index} lesson={lesson} part={part} index={index} date={date} onToggle={() => togglePart(lesson, index + 1)}/>;
-                })}</div>}
-                <div className="lesson-actions">
-                  <button aria-pressed={record.practice ?? false} onClick={() => updateLesson(lesson.id, current => ({ ...current, practice: !current.practice }))}><BookOpenCheck size={14}/>{record.practice ? '已练习' : '练习'}</button>
-                  <button aria-pressed={record.revisit ?? false} onClick={() => updateLesson(lesson.id, current => ({ ...current, revisit: !current.revisit }))}><Flag size={13}/>{record.revisit ? '待回看' : '标记回看'}</button>
-                  <button className={record.positionSeconds ? 'has-value' : ''} aria-expanded={positionLesson === lesson.id} onClick={() => editPosition(lesson)}><MapPin size={13}/>{record.positionSeconds ? `看到 ${formatClock(record.positionSeconds)}${record.positionPart ? ` · P${record.positionPart}` : ''}` : '续看位置'}</button>
-                </div>
-                <div className="lesson-review-row">
-                  <button onClick={() => updateLesson(lesson.id, current => ({ ...current, reviews: [...current.reviews, localDate()] }))}><RotateCcw size={13}/>记一次复习{record.reviews.length > 0 && ` · 已复习 ${record.reviews.length} 次`}</button>
-                  {record.reviews.length > 0 && <button className="review-undo" aria-label={`撤销${lesson.title}的一次复习`} onClick={() => updateLesson(lesson.id, current => ({ ...current, reviews: current.reviews.slice(0, -1) }))}><Undo2 size={13}/>撤销</button>}
-                </div>
-                {positionLesson === lesson.id && <form className="position-form" onSubmit={event => savePosition(event, lesson)}>
-                  <label>看到的时间点<input autoFocus value={positionText} placeholder="如 15:30，留空清除" onChange={event => { setPositionText(event.target.value); setFormError(''); }}/></label>
-                  {lesson.parts.length > 1 && <label>第几段<GlassSelect label="续看的分 P" value={positionPart} options={[{ value: '', label: '未指定' }, ...lesson.parts.map((_, index) => ({ value: String(index + 1), label: `P${index + 1}` }))]} onChange={setPositionPart}/></label>}
-                  <div><button type="button" onClick={() => setPositionLesson('')}>取消</button><button type="submit">保存断点</button></div>
-                </form>}
-              </div>
-              </LessonEntry>
-            </div>;
-          })}
+          <div className={`accordion-panel ${isOpen ? 'is-open' : ''}`} {...(!isOpen ? { inert: '' } : {})} aria-hidden={!isOpen}>
+            <div className="accordion-inner">
+              {lecture.lessons.map(lesson => {
+                const record = lessonRecord(progress, lesson.id);
+                const done = isLessonDone(lesson, record);
+                const open = openParts.includes(lesson.id);
+                return <div className={`lesson ${done ? 'is-done' : ''}`} key={lesson.id} id={`lesson-${lesson.id}`}>
+                  <LessonEntry lesson={lesson} record={record} done={done} open={open} onExpand={() => { writeLastLearning({ courseId, lessonId: lesson.id }); setOpenParts(current => current.includes(lesson.id) ? current.filter(id => id !== lesson.id) : [...current, lesson.id]); }} onToggle={() => toggleLesson(lesson)} onUpdate={update => updateLesson(lesson.id, update)}>
+                  <div className="lesson-details">
+                    {lesson.parts.length > 1 && <div className="lesson-part-list">{lesson.parts.map((part, index) => {
+                      const donePart = Object.prototype.hasOwnProperty.call(record.parts, String(index + 1));
+                      const date = donePart ? record.parts[String(index + 1)] : null;
+                      return <PartEntry key={index} lesson={lesson} part={part} index={index} date={date} onToggle={() => togglePart(lesson, index + 1)}/>;
+                    })}</div>}
+                    <div className="lesson-actions">
+                      <button aria-pressed={record.practice ?? false} onClick={() => updateLesson(lesson.id, current => ({ ...current, practice: !current.practice }))}><BookOpenCheck size={14}/>{record.practice ? '已练习' : '练习'}</button>
+                      <button aria-pressed={record.revisit ?? false} onClick={() => updateLesson(lesson.id, current => ({ ...current, revisit: !current.revisit }))}><Flag size={13}/>{record.revisit ? '待回看' : '标记回看'}</button>
+                      <button className={record.positionSeconds ? 'has-value' : ''} aria-expanded={positionLesson === lesson.id} onClick={() => editPosition(lesson)}><MapPin size={13}/>{record.positionSeconds ? `看到 ${formatClock(record.positionSeconds)}${record.positionPart ? ` · P${record.positionPart}` : ''}` : '续看位置'}</button>
+                    </div>
+                    <div className="lesson-review-row">
+                      <button onClick={() => updateLesson(lesson.id, current => ({ ...current, reviews: [...current.reviews, localDate()] }))}><RotateCcw size={13}/>记一次复习{record.reviews.length > 0 && ` · 已复习 ${record.reviews.length} 次`}</button>
+                      {record.reviews.length > 0 && <button className="review-undo" aria-label={`撤销${lesson.title}的一次复习`} onClick={() => updateLesson(lesson.id, current => ({ ...current, reviews: current.reviews.slice(0, -1) }))}><Undo2 size={13}/>撤销</button>}
+                    </div>
+                    {positionLesson === lesson.id && <form className="position-form" onSubmit={event => savePosition(event, lesson)}>
+                      <label>看到的时间点<input autoFocus value={positionText} placeholder="如 15:30，留空清除" onChange={event => { setPositionText(event.target.value); setFormError(''); }}/></label>
+                      {lesson.parts.length > 1 && <label>第几段<GlassSelect label="续看的分 P" value={positionPart} options={[{ value: '', label: '未指定' }, ...lesson.parts.map((_, index) => ({ value: String(index + 1), label: `P${index + 1}` }))]} onChange={setPositionPart}/></label>}
+                      <div><button type="button" onClick={() => setPositionLesson('')}>取消</button><button type="submit">保存断点</button></div>
+                    </form>}
+                  </div>
+                  </LessonEntry>
+                </div>;
+              })}
+            </div>
+          </div>
         </article>;
       })}
       {visibleLectures.length === 0 && <div className="detail-empty">没有匹配的小节</div>}

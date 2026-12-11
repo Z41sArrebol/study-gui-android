@@ -217,3 +217,15 @@
     transition: none;
   }
 }
+
+/* 路由转场期间适度降低高半径背景模糊，缓解中低端设备掉帧；转场结束后恢复静态效果。 */
+html[data-transitioning="true"] .glass-toast,
+html[data-transitioning="true"] .glass-menu,
+html[data-transitioning="true"] .month-card,
+html[data-transitioning="true"] .note-reader > header,
+html[data-transitioning="true"] .bottom-bar nav,
+html[data-transitioning="true"] .workspace-search,
+html[data-transitioning="true"] .course-search-overlay.is-open {
+  backdrop-filter: blur(8px) saturate(1.4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+}

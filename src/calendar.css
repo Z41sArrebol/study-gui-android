@@ -1,13 +1,20 @@
-.date-picker { margin-bottom: 20px; }
+.date-picker { margin-bottom: 14px; }
 .date-picker .week-heading { height: 25px; }
-.date-picker .date-title { font-size: 14px; }
+.date-picker .date-title { font-size: 14px; flex-shrink: 0; }
+.date-picker .exam-countdown { margin-left: 8px; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 1; color: #9a9aa0; font-variant-numeric: tabular-nums; }
 .date-title svg { transition: transform 380ms ease; }
 .is-expanded .date-title svg { transform: rotate(180deg); }
 .calendar-return { background: none; color: #3f7f78; font-size: 14px; padding: 3px 6px; }
 .week-collapse, .calendar-reveal { display: grid; transition: grid-template-rows 420ms cubic-bezier(.22,.7,.2,1), opacity 320ms ease; }
 .week-collapse { grid-template-rows: 1fr; opacity: 1; }
 .week-collapse > div { min-height: 0; overflow: hidden; }
-.week-collapse .week-strip { padding-bottom: 6px; }
+.week-collapse .week-strip { position: relative; isolation: isolate; padding-bottom: 6px; }
+.calendar-goo-svg { position: absolute; width: 0; height: 0; pointer-events: none; }
+.calendar-goo-layer { position: absolute; inset: -16px; z-index: 1; pointer-events: none; filter: url(#calendar-gooey); opacity: 0; transition: opacity 180ms ease; }
+.calendar-goo-layer[data-visible='true'] { opacity: 1; }
+.goo-drop { position: absolute; top: 0; left: 0; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: #cfe8ff; will-change: transform; }
+.goo-drop-lead { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.goo-drop-trail { width: calc(32px * 0.88); height: calc(32px * 0.88); margin: calc(-16px * 0.88) 0 0 calc(-16px * 0.88); background: #cfe8ff; transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 50ms; }
 .calendar-reveal { grid-template-rows: 0fr; opacity: 0; }
 .calendar-clip { min-height: 0; overflow: hidden; }
 .is-expanded .week-collapse { grid-template-rows: 0fr; opacity: 0; }
@@ -21,15 +28,15 @@
 .month-arrows button:hover { background: #f3f5f9; color: #222; }
 .month-weekdays, .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .month-weekdays { color: #99999f; font-size: 13px; text-align: center; border-bottom: 1px solid #0f172a12; padding-bottom: 12px; margin-bottom: 6px; }
-.month-grid { row-gap: 2px; }
+.month-grid { position: relative; isolation: isolate; row-gap: 2px; }
 .month-day { position: relative; background: transparent; height: 35px; padding: 0; display: grid; place-items: center; font-size: 15px; color: #36363c; }
-.month-day > span { width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; border: 1px solid transparent; transition: background .18s, color .18s, box-shadow .18s, transform .18s; }
+.month-day > span { position: relative; z-index: 2; width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; border: 1px solid transparent; transition: background .2s, color .26s ease, border-color .2s, transform .18s; }
 .month-day.outside { color: #d2d2d7; }
 .month-day.today > span { border-color: #0d948838; color: #2f6f68; }
 .month-day:hover > span { background: #ffffff8f; }
-.month-day.selected > span { color: #3582d5; font-weight: 600; background: linear-gradient(143deg, rgba(255,255,255,.56), rgba(255,255,255,.2)); border-color: rgba(255,255,255,.5); box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px #5fd6cb1f, 0 0 0 4px #94cfea1a, 0 7px 16px #0f172a24; backdrop-filter: blur(4px) saturate(1.6); -webkit-backdrop-filter: blur(4px) saturate(1.6); transform: scale(1.06); }
-.month-day:active > span { transform: scale(1.1); }
-.month-day i { position: absolute; width: 5px; height: 5px; border-radius: 50%; right: calc(50% - 12px); top: 6px; box-shadow: 0 0 0 1.5px #fff; }
+.month-day.selected > span { color: #1d6fd1; font-weight: 600; background: transparent; border-color: transparent; }
+.month-day:active > span { transform: scale(1.08); }
+.month-day i { position: absolute; z-index: 3; width: 5px; height: 5px; border-radius: 50%; right: calc(50% - 12px); top: 6px; box-shadow: 0 0 0 1.5px #fff; }
 .state-done { background: #34a853; }
 .state-partial { background: #f29900; }
 .state-open { background: #ea4335; }

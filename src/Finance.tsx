@@ -5,13 +5,16 @@ import NeatIcon, { type NeatIconName } from "./NeatIcon";
 import GlassNav from "./GlassNav";
 import { GlassMenu, useLongPress } from "./LongPress";
 import { GlassSelect } from "./GlassControls";
-import { withViewTransition } from "./viewTransition";
+import { withViewTransition, type TransitionDirection } from "./viewTransition";
+import { exportTextFile } from "./exportFile";
+import { forgetFinanceEdit } from "./Workspace";
 import {
   categories,
   colors,
   csv,
   demoLedger,
   filterEntries,
+  isValidLedger,
   ledgerKey,
   localDate,
   money,
@@ -27,6 +30,16 @@ import {
 import "./finance.css";
 
 type View = "home" | "stats" | "records" | "export" | "edit";
+const financeTabs: View[] = ["home", "stats", "records", "export"];
+function financeTabDirection(prev: View, next: View): TransitionDirection {
+  if (prev === next) return "default";
+  if (next === "edit") return "forward";
+  if (prev === "edit") return "backward";
+  const prevIdx = financeTabs.indexOf(prev);
+  const nextIdx = financeTabs.indexOf(next);
+  if (prevIdx < 0 || nextIdx < 0) return "default";
+  return nextIdx > prevIdx ? "forward" : "backward";
+}
 const viewTitles: Record<View, string> = {
   home: "日常账本",
   stats: "收支统计",
@@ -61,24 +74,7 @@ function readLedger(): { ledger: Ledger; error: string } {
     const raw = localStorage.getItem(ledgerKey);
     if (!raw) return { ledger: demoLedger(), error: "" };
     const data = JSON.parse(raw);
-    const validEntry = (entry: Entry) =>
-      entry &&
-      typeof entry.id === "string" &&
-      (entry.kind === "expense" || entry.kind === "income") &&
-      Number.isSafeInteger(entry.cents) &&
-      entry.cents > 0 &&
-      categories[entry.kind].includes(entry.category) &&
-      /^\d{4}-\d{2}-\d{2}$/.test(entry.date) &&
-      typeof entry.note === "string";
-    if (
-      !data ||
-      !["demo", "personal"].includes(data.mode) ||
-      !Array.isArray(data.personal) ||
-      !Array.isArray(data.demo) ||
-      !data.personal.every(validEntry) ||
-      !data.demo.every(validEntry)
-    )
-      throw Error("账本格式无法识别");
+    if (!isValidLedger(data)) throw Error("账本格式无法识别");
     return { ledger: data, error: "" };
   } catch {
     return {
@@ -106,7 +102,6 @@ export default function Finance({ onBack }: { onBack: () => void }) {
   const [noticeTone, setNoticeTone] = useState<"success" | "error">("success");
   const [editorError, setEditorError] = useState("");
   const [deletePending, setDeletePending] = useState(false);
-  const deleteDialog = useRef<HTMLDialogElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const entries = ledger[ledger.mode];
   const monthEntries = filterEntries(entries, {
@@ -120,22 +115,27 @@ export default function Finance({ onBack }: { onBack: () => void }) {
     const update = () => {
       // 离开记账时由主路由统一播放页面过渡，避免同一哈希触发两次。
       if (!location.hash.startsWith("#finance")) return;
-      withViewTransition(() => setView(currentView()));
-      setDeletePending(false);
+      const next = currentView();
+      withViewTransition(() => {
+        if (view === "edit" && next !== "edit") {
+          forgetFinanceEdit();
+          setEditing(null);
+        }
+        setView(next);
+      }, financeTabDirection(view, next));
     };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
+  }, [view]);
+  useEffect(() => {
+    return () => forgetFinanceEdit();
   }, []);
   useEffect(() => {
     document.title = `${viewTitles[view]} · 学习台`;
   }, [view]);
-  useEffect(() => {
-    if (deletePending) deleteDialog.current?.showModal();
-    else deleteDialog.current?.close();
-  }, [deletePending]);
   function navigate(next: View) {
+    if (view === "edit" && next !== "edit") forgetFinanceEdit();
     location.hash = next === "home" ? "finance" : `finance/${next}`;
-    setDeletePending(false);
   }
   function showNotice(message: string, tone: "success" | "error" = "success") {
     setNoticeTone(tone);
@@ -174,21 +174,20 @@ export default function Finance({ onBack }: { onBack: () => void }) {
         [ledger.mode]: entries.filter((item) => item.id !== editing.id),
       })
     ) {
+      setEditing(null);
+      setDeletePending(false);
       navigate(returnView);
       showNotice("已删除这笔记录");
     }
   }
-  function exportCsv() {
+  async function exportCsv() {
     if (!queriedEntries.length) return;
-    const url = URL.createObjectURL(
-      new Blob([csv(queriedEntries)], { type: "text/csv;charset=utf-8" }),
+    const result = await exportTextFile(
+      `学习台-${ledger.mode === "demo" ? "示例账本" : "个人账本"}-${query.from}-${query.to}.csv`,
+      csv(queriedEntries),
+      "text/csv",
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `学习台-${ledger.mode === "demo" ? "示例账本" : "个人账本"}-${query.from}-${query.to}.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showNotice(`已导出 ${queriedEntries.length} 笔记录`);
+    showNotice(result.ok ? `已导出 ${queriedEntries.length} 笔记录：${result.message}` : result.message, result.ok ? "success" : "error");
   }
   if (initial.error)
     return (
@@ -450,7 +449,7 @@ export default function Finance({ onBack }: { onBack: () => void }) {
             <button
               className="finance-primary"
               disabled={!queriedEntries.length}
-              onClick={exportCsv}
+              onClick={() => void exportCsv()}
             >
               <NeatIcon name="download" size={17} />
               下载 CSV
@@ -501,24 +500,17 @@ export default function Finance({ onBack }: { onBack: () => void }) {
       {notice && (
         <GlassToast message={notice} tone={noticeTone} onDismiss={() => setNotice("")} />
       )}
-      <dialog
-        ref={deleteDialog}
-        className="finance-confirm"
-        aria-labelledby="delete-title"
-        onCancel={() => setDeletePending(false)}
-        onClose={() => setDeletePending(false)}
-      >
-        <h2 id="delete-title">删除这笔账单？</h2>
-        <p>删除后，本页统计会一起更新。</p>
-        <div>
-          <button autoFocus onClick={() => setDeletePending(false)}>
-            取消
-          </button>
-          <button className="danger" onClick={removeEntry}>
-            确认删除
-          </button>
-        </div>
-      </dialog>
+      {deletePending && editing && (
+        <GlassMenu
+          title="删除这笔账单？"
+          description={`${editing.kind === "income" ? "收入" : "支出"} · ${editing.category} · ¥${money(editing.cents)}，删除后统计会一起更新。`}
+          onClose={() => setDeletePending(false)}
+          actions={[
+            { label: "保留账单", onSelect: () => {} },
+            { label: "确认删除", danger: true, onSelect: removeEntry },
+          ]}
+        />
+      )}
     </div>
   );
 }

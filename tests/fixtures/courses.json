@@ -1,0 +1,30 @@
+{
+  "network": [
+    {
+      "label": "第1章",
+      "title": "示例章节",
+      "lessons": [
+        { "id": "NET1-01", "title": "1.1 示例小节", "seconds": 600, "parts": [{ "title": "P1", "seconds": 300 }, { "title": "P2", "seconds": 300 }] },
+        { "id": "NET1-02", "title": "1.2 单段小节", "seconds": 200, "parts": [{ "title": "P1", "seconds": 200 }] }
+      ]
+    }
+  ],
+  "os": [
+    {
+      "label": "第1章",
+      "title": "操作系统示例",
+      "lessons": [
+        { "id": "OS1-1", "title": "1.1 操作系统示例", "seconds": 400, "parts": [{ "title": "P1", "seconds": 400 }] }
+      ]
+    }
+  ],
+  "math": [
+    {
+      "label": "第1讲",
+      "title": "数学示例",
+      "lessons": [
+        { "id": "L01-01", "title": "基础知识结构", "seconds": 641, "parts": [{ "title": "P1", "seconds": 641 }] }
+      ]
+    }
+  ]
+}

@@ -1,30 +1,68 @@
 # 学习台 Android（study-mobile）
 
-个人考研学习台的移动端。React + Vite 写界面，Capacitor 把它打包成 Android APK。
-电脑端是同级目录的 `../quiz-trainer`（StudyDesk），手机端复用它的课程目录、笔记和题库数据。
+个人考研学习台的 Android 客户端，基于 React + Vite + Capacitor 构建，配套桌面端 [StudyDesk](../quiz-trainer) 使用。
 
-这份文档面向接手开发的 AI 或人，目标是读完就能改代码、打包、知道哪些能力还没做。
+## 功能概览
 
-## 先看这三条
+- **今日计划**：按上午 / 下午 / 晚上分组管理待办，支持日历切换、逾期标记，以及直达最近学习课程小节的续学入口。
+- **课程进度**：内置计算机网络、操作系统、数学 30 讲目录，卡片直接展示进度与剩余时长；支持分 P 打卡、练习/待回看标记、续看断点、复习记录，以及考研倒计时与近 14 天节奏估算。
+- **刷题与笔记**：支持力扣每日一题打卡、数据结构 C 题单追踪；内置只读 Markdown 笔记阅读器（支持数学公式、Mermaid 导图、三档字号、夜读深色模式、阅读进度与续读位置记忆）。
+- **学习回顾**：按近七天 / 本月 / 全部汇总事项、看课、复习与刷题记录，支持近七天趋势统计、来源跳转与分页展开。
+- **日常记账**：内置独立账本，支持收支记录、分类统计、筛选查询与 CSV 导出。
+- **数据管理与原生导出**：支持 v1 JSON 全量备份与原子恢复（失败自动回滚）；Android 端通过原生导出插件直接将备份与账单写入本机下载目录（Android 10+ 为公共 `Downloads/StudyDesk`，Android 7–9 为应用专属外部目录）。
 
-1. 仓库里**没有**真实数据文件，`npm run build` 会直接失败。必须先补齐 `src/courses.json`、`src/notes.json`、`src/seed/import.json`（见「数据文件」）。
-2. `public/fonts.css` 约 356 KB，历史上一次批量重写导致整站白屏。**不要重写或重新生成它**。
-3. 云端同步只做了配置和健康检查，**双端数据尚未真正互通**（见「与电脑端的关系」）。
+## 当前状态
 
-## 运行与构建
+- **云端同步**：已完成服务地址配置与无凭据探活，双端自动同步暂未接入，当前通过本机 JSON 备份迁移数据。
+- **手机使用报告**：Android 端暂未接入系统使用时长采集权限，仍可查看与分类已导入的历史报告。
+- **笔记**：当前为构建期内置的只读内容，手机端暂不支持编辑。
+- **安装包**：仅支持 Debug APK，尚未配置 Release 签名与混淆。
 
-环境：Node 22（`nvm use 22`）。PowerShell 下用 `npm.cmd` / `npx.cmd`。
+## 快速开始
 
-```powershell
-npm.cmd install          # 仅当 node_modules 缺失时
-npm.cmd run dev          # 预览 http://localhost:5178/ ，端口固定且 strictPort
-npm.cmd run build        # tsc --noEmit && vite build ，产物在 dist/
-npm.cmd run content      # 从 ../quiz-trainer 重新生成题库和笔记
+### 环境要求
+
+- Node.js 22
+- Android SDK & JDK（仅打包 APK 时需要）
+
+### 前置数据
+
+个人学习数据未提交到仓库，直接构建会报错。开始前需在 `src/` 下补齐以下文件：
+
+- `src/notes.json`：可执行 `npm run content` 从同级目录 `../quiz-trainer` 生成
+- `src/courses.json`：从桌面端迁移的课程目录
+- `src/seed/import.json`：首次启动导入的本地种子数据
+
+### 常用命令
+
+Windows PowerShell 下如遇脚本执行策略限制，将 `npm` / `npx` 替换为 `npm.cmd` / `npx.cmd`。
+
+```bash
+# 安装依赖
+npm install
+
+# 本地预览（http://localhost:5178）
+npm run dev
+
+# 从 ../quiz-trainer 更新题单与笔记
+npm run content
+
+# 运行核心逻辑单元测试
+npm test
+
+# 构建前端产物
+npm run build
 ```
 
-没有 `vite.config.ts`，用的是 Vite 默认配置。`tsconfig.json` 开启 `strict`、`noEmit`，只检查 `src`。
+### 打包 Android APK
 
-## 打包 APK
+```bash
+npm run build
+npx cap sync android
+./android/gradlew -p android assembleDebug
+```
+
+Windows PowerShell：
 
 ```powershell
 npm.cmd run build
@@ -32,127 +70,32 @@ npx.cmd cap sync android
 .\android\gradlew.bat -p android assembleDebug
 ```
 
-产物在 `android/app/build/outputs/apk/debug/`，文件名由 `android/app/build.gradle` 决定为 `studydesk-<versionName>-<variant>.apk`。
-版本号只在这里改（当前 `versionCode 3`、`versionName "1.2.0"`），`package.json` 的 `version` 与 APK 无关。
-`android/app/src/main/assets/public` 被 gitignore，所以每次改前端都要重新 `cap sync`。
+产物输出至 `android/app/build/outputs/apk/debug/studydesk-<versionName>-debug.apk`（版本号在 `android/app/build.gradle` 中维护）。
 
-Android 壳本身很薄：`MainActivity` 只继承 `BridgeActivity`，清单里只有 `INTERNET` 权限，`windowSoftInputMode` 为 `adjustNothing`。
+### 真机实时热更新调试
 
-## 路由
+支持通过 USB（推荐，无视校园网隔离）或同一 Wi-Fi 局域网实时热更新：
 
-哈希路由，判定逻辑在 `src/main.tsx` 的 `getPage()`，跳转统一走 `src/Workspace.tsx` 的 `go()`。
+```powershell
+# 1. 打包调试壳（USB 模式用 localhost；Wi-Fi 模式直接省略参数或传局域网 IP）
+npm.cmd run live:apk -- localhost
 
-| 哈希 | 页面 | 组件 | 加载 |
-| :-- | :-- | :-- | :-- |
-| 空 | 今日 | `Today.tsx` | 静态 |
-| `courses` | 课程列表 | `Courses.tsx` | 静态 |
-| `course/<id>` | 课程详情（`network` / `os` / `math`） | `CourseDetail.tsx` | 静态 |
-| `review` | 学习回顾 | `Review.tsx` | 懒加载 |
-| `finance` | 记账总览 | `Finance.tsx` | 懒加载 |
-| `finance/stats` `records` `export` `edit` | 记账子视图 | `Finance.tsx` 内部 `currentView()` | 懒加载 |
-| `daily` | 每日一题 | `Daily.tsx` | 懒加载 |
-| `problems` | 数据结构 C 题单 | `Problems.tsx` | 懒加载 |
-| `notes` | 笔记列表 | `Notes.tsx` | 懒加载 |
-| `note/<id>` | 笔记阅读 | `Notes.tsx` 的 `NoteReader` | 懒加载 |
-| `usage` | 手机使用报告 | `Usage.tsx` | 懒加载 |
-| `settings` | 同步与数据 | `Settings.tsx` | 懒加载 |
-| `tools` | 学习工具与每日备注 | `Tools.tsx` | 懒加载 |
-
-- 页面切换走 `src/viewTransition.ts`：优先 `document.startViewTransition`，旧内核退化为透明度渐入。
-- 记账子视图之间的切换由 `Finance` 自己播放过渡，主路由只同步地址，避免一次跳转触发两次动画。
-- 系统返回键在 `main.tsx` 里处理：先关最上层 `dialog`，再回今日页，在今日页两秒内再按一次退出应用。
-
-## 目录地图
-
-```
-index.html            入口，含 16 份骨架模板和启动骨架的内联脚本
-public/skeleton.css   骨架样式，不依赖业务样式表
-public/fonts.css      字体分片与 --font-* 变量（不要重写）
-public/icons/neat/    Neat Icons 的 SVG 雪碧图
-scripts/              generate-content.mjs
-src/                  全部业务代码
-android/              Capacitor 生成的 Android 工程
-docs/                 powershell-rules.md
+# 2. 启动本地预览与 USB 端口守护（断线 3 秒自动重连）
+npm.cmd run dev
+npm.cmd run live:watch
 ```
 
-`src/` 里的分层：
+## 目录结构
 
-- 框架：`main.tsx`（路由、懒加载、骨架、返回键）、`Workspace.tsx`（`Page` 类型、`go`、`PageHeader`、`MainNav`、`ToolLinks`）、`viewTransition.ts`
-- 页面：上表列出的 11 个组件文件
-- 数据：`data.ts`（类型、存储键、读写封装、`getHistoryEvents()`）、`ledger.ts`（账本模型、分类、CSV）、`seed.ts`（一次性导入）、`api.ts`（同步配置与 `apiFetch`）
-- 交互组件：`GlassNav.tsx`、`GlassControls.tsx`（`GlassSelect`、`GlassTimePicker`）、`GlassToast.tsx`、`LongPress.tsx`（`useLongPress`、`GlassMenu`）、`LiquidCheckbox.tsx`、`DatePickers.tsx`（`FloatingDatePicker`、`DateRangePicker`、`MonthPicker`）、`NeatIcon.tsx`、`Calendar.tsx`、`Markdown.tsx`、`MermaidBlock.tsx`
-- 样式：`style.css`（变量与外壳）、`workspace.css`、`glass.css`、`glass-controls.css`、`long-press.css`、`date-pickers.css`、`courses.css`、`course-detail.css`、`calendar.css`、`finance.css`
+```text
+src/        前端页面、组件、样式、数据层与原生导出封装
+public/     字体分片（fonts.css）、骨架样式、课程与界面图标
+scripts/    内容同步脚本（generate-content.mjs）
+tests/      核心逻辑单元测试与匿名夹具
+android/    Capacitor Android 工程与原生导出插件（ExportFilePlugin）
+```
 
-## 数据文件
+## 注意事项
 
-| 文件 | 是否入库 | 来源 |
-| :-- | :-- | :-- |
-| `src/ds-problems.json` | 已入库 | `npm run content` 从 `../quiz-trainer/packages/shared/src/ds-problems.gen.ts` 生成 |
-| `src/notes.json` | gitignore | `npm run content` 从 `../quiz-trainer/data/notes` 生成 |
-| `src/courses.json` | gitignore | 电脑端课程目录迁移而来，**仓库内没有生成脚本** |
-| `src/seed/import.json` | gitignore | 电脑端 localStorage 导出，**仓库内没有生成脚本** |
-
-三个 gitignore 文件都是构建期直接 `import` 的，缺任何一个 `tsc` 都会报错。接手时要么从本地工作区拿到，要么从电脑端重新迁移，**不要提交到 GitHub**。
-
-`src/courses.json` 的形状是 `Record<CourseId, Lecture[]>`，`Lecture` 含 `label`、`title`、`lessons`，`Lesson` 含 `id`、`title`、`seconds`、`parts`，`Part` 含 `title`、`seconds`。
-
-## 本地存储
-
-全部数据在 `localStorage`，键名带 `study-mobile:` 前缀。
-
-| 键 | 内容 | 定义处 |
-| :-- | :-- | :-- |
-| `study-mobile:today-preview:v1` | 今日事项 | `data.ts` `todayKey` |
-| `study-mobile:day-notes:v1` | 每日备注 | `data.ts` `notesKey` |
-| `study-mobile:daily-questions:v1` | 每日一题打卡 | `data.ts` `dailyKey` |
-| `study-mobile:ds-progress:v1` | C 题单完成记录 | `data.ts` `problemsKey` |
-| `study-mobile:usage-reports:v1` | 手机使用报告 | `data.ts` `usageKey` |
-| `study-mobile:course-progress:v1` | 课程看课、练习、回看、复习、续看位置 | `CourseDetail.tsx` `progressKey` |
-| `study-mobile:ledger:v1` | 账本（`demo` / `personal` 两套） | `ledger.ts` `ledgerKey` |
-| `study-mobile:sync:v1` | 云端地址与访问凭据 | `api.ts` |
-| `study-mobile:sync-settings:v1` | 同步偏好 | `Settings.tsx` |
-| `study-mobile:seed-imported:v1` | 种子导入标记 | `seed.ts` |
-
-`seed.ts` 的 `importSeedOnce()` 在首次启动时把 `src/seed/import.json` 里的条目写入本地，**只写当前为空的键**，写完打标记，之后不再执行。
-`data.ts` 的 `getHistoryEvents()` 把事项、课程、复习、每日一题、题单、备注汇总成统一事件流，供回顾页使用。
-
-`Settings.tsx` 的「导出全部数据」生成 `{ version: 1, exportedAt, tasks, dayNotes, courseProgress, dailyQuestions, dsProgress, ledger, usageReports, syncSettings }` 的 JSON。
-「从备份恢复」只认 `version === 1` 且 `tasks` 是数组的文件，导入前用 `GlassMenu` 二次确认，确认后覆盖本机对应键并刷新页面。
-
-## UI 约定
-
-这些是用户明确要求过的，改动时不要退回默认实现。
-
-- **不用系统默认弹窗和选择器**。选择器用 `GlassSelect`，时间用 `GlassTimePicker` 滚轮，日期用 `DatePickers.tsx` 里的三个组件。
-- **提示不占文档流**。一律用 `GlassToast` 浮在页面上，不要插一个盒子把表单顶下去。
-- **长按菜单**用 `useLongPress` + `GlassMenu`，阈值 500 ms、移动超过 10 px 取消。目前接在今日事项行、课程小节行、课程分 P 行、账单行上。
-- **骨架屏按页面分别建模**。模板在 `index.html` 的 `<template data-route="...">`，启动阶段的内联脚本和 `main.tsx` 的 `PageSkeleton` 共用同一份，改页面结构要同步改对应模板。
-- **字体**走 `public/fonts.css` 里的 `--font-ui`、`--font-heading`、`--font-display`、`--font-meta-serif`，`style.css` 顶部 `@import` 进来。
-- 输入框聚焦不出现浏览器默认的蓝色边框。`style.css` 统一关掉了 `focus-visible` 的 `outline`，按钮改用 `box-shadow`，记账页在 `finance.css` 里换成青绿色描边。
-
-## 与电脑端的关系
-
-电脑端 `../quiz-trainer` 的 `apps/server` 已经提供手机端需要的接口：
-
-- `GET /api/health`，返回 `{ ok, name, time, mode }`，`mode` 区分 `cloud` 与 `local`
-- `GET /api/study/mobile/today`、`/api/study/mobile/courses`、`/api/study/mobile/daily`
-- 除健康检查外，所有接口都要带 `x-parry-token` 请求头，一个凭据对应一份独立数据空间
-
-手机端目前只实现了配置和探活：`Settings.tsx` 的「检查服务状态」直接 `fetch` 了 `/api/health`，`src/api.ts` 的 `apiFetch` **没有任何调用方**，三个 `mobile/*` 接口一个都没接。
-所以当前状态是：手机端数据只在本机，电脑端数据只在电脑端，两边不互通。
-
-## 已知缺口
-
-- **云端同步未接入**。`Settings.tsx` 自己写着「双端自动同步尚未接入」，「立即同步」按钮是禁用状态。
-- **手机使用报告在真机上拿不到数据**。`Usage.tsx` 依赖 `window.StudyAndroid` 桥接（`getUsageReports`、`requestUsageAccess`），而 Android 工程里没有实现这个桥，清单里也没有使用情况访问权限。
-- **只有 debug APK**，没有签名配置和 release 构建。
-- **笔记只读**。内容来自 `notes.json`，手机上不能新增或编辑。
-- **课程目录和种子数据没有生成脚本**，只能靠迁移产物。
-- **每日一题依赖外网**。`Daily.tsx` 直接请求 `leetcode.cn` 的 GraphQL 接口拿当日题目，失败时只能手动补录。
-
-## 踩坑记录
-
-- `node_modules` 目前是普通目录，历史上曾是指向 `quiz-trainer/node_modules` 的 Junction，`docs/powershell-rules.md` 仍按 Junction 提醒。**不要删除**。
-- PowerShell 下调用 npm、npx、Gradle 用 `npm.cmd`、`npx.cmd`、`.\android\gradlew.bat -p android`，细节见 `docs/powershell-rules.md`。
-- 真实数据、访问凭据、迁移备份不进命令输出、文档和 Git 提交。
-- `.preview/` 和 `.checks/` 是截图与自检脚本的临时目录，已 gitignore，不是交付物。
+- `public/fonts.css` 包含字体分片配置，请勿覆盖或重新生成。
+- 真实学习数据、备份文件与同步凭据不要提交到 Git 仓库。

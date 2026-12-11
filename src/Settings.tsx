@@ -1,30 +1,27 @@
 import { useState } from 'react';
-import { CloudOff, Download, Link2, RefreshCw, ShieldCheck } from 'lucide-react';
+import { CloudOff, Download, Link2, ShieldCheck } from 'lucide-react';
 import { isConfigured, loadSyncConfig, saveSyncConfig, type SyncConfig } from './api';
-import { dailyKey, dateKey, downloadJson, loadDailyQuestions, loadDayNotes, loadTasks, notesKey, problemsKey, readStorage, todayKey, usageKey, writeStorage } from './data';
-import { progressKey, type CourseProgress } from './CourseDetail';
-import { ledgerKey, type Ledger } from './ledger';
+import { backupFilename, buildBackupPayload, restoreBackupAtomic, validateBackupPayload, type BackupPayload } from './backup';
+import { exportJsonFile } from './exportFile';
 import { PageHeader } from './Workspace';
-import { GlassSelect } from './GlassControls';
 import { GlassMenu } from './LongPress';
 import GlassToast from './GlassToast';
 
-type SyncSettings = { endpoint: string; deviceName: string; conflict: 'newest' | 'ask' };
 export default function Settings() {
-  const [settings, setSettings] = useState<SyncSettings>(() => readStorage('study-mobile:sync-settings:v1', { endpoint: '', deviceName: '我的 Android 手机', conflict: 'ask' }));
   const [sync, setSync] = useState<SyncConfig>(loadSyncConfig);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState('');
   const [message, setMessage] = useState('');
   const [importing, setImporting] = useState(false);
-  const [pendingBackup, setPendingBackup] = useState<Record<string, unknown> | null>(null);
-  function save() { writeStorage('study-mobile:sync-settings:v1', settings); setMessage('设置已保存在本机。'); }
+  const [pendingBackup, setPendingBackup] = useState<BackupPayload | null>(null);
   async function testConnection() {
     setTesting(true);
     setTestResult('');
     try {
-      const url = sync.endpoint.replace(/\/$/, '') + '/api/health';
-      const response = await fetch(url, { headers: { 'x-parry-token': sync.token } });
+      const endpoint = sync.endpoint.trim();
+      if (!/^https?:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(endpoint)) throw new Error('请先填写以 http:// 或 https:// 开头的服务地址');
+      const url = endpoint.replace(/\/$/, '') + '/api/health';
+      const response = await fetch(url);
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       setTestResult('服务在线：' + data.mode + ' 模式。此检查不验证访问凭据。');
@@ -35,16 +32,21 @@ export default function Settings() {
     }
   }
   function saveSync() {
-    saveSyncConfig(sync);
-    setMessage('云端凭据已保存。');
+    try {
+      saveSyncConfig(sync);
+      setMessage('云端凭据已保存。');
+    } catch {
+      setMessage('凭据未能保存，请检查浏览器存储空间后重试。');
+    }
   }
-  function exportData() {
-    downloadJson(`学习台备份-${dateKey()}.json`, { version: 1, exportedAt: new Date().toISOString(), tasks: loadTasks(), dayNotes: loadDayNotes(), courseProgress: readStorage<CourseProgress>(progressKey, {}), dailyQuestions: loadDailyQuestions(), dsProgress: readStorage(problemsKey, {}), ledger: readStorage<Ledger | null>(ledgerKey, null), usageReports: readStorage(usageKey, {}), syncSettings: settings });
+  async function exportData() {
+    const result = await exportJsonFile(backupFilename(), buildBackupPayload());
+    setMessage(result.ok ? result.message : `备份导出失败：${result.message}`);
   }
   async function importData(file: File) {
     try {
-      const data = JSON.parse(await file.text()) as Record<string, unknown>;
-      if (data.version !== 1 || !Array.isArray(data.tasks)) { setMessage('这个文件不是学习台 v1 备份。'); return; }
+      const data = JSON.parse(await file.text()) as unknown;
+      if (!validateBackupPayload(data)) { setMessage('这个文件不是有效的学习台 v1 备份。'); return; }
       setPendingBackup(data);
     } catch {
       setMessage('备份文件读取失败，请选择有效的 JSON 备份。');
@@ -52,14 +54,19 @@ export default function Settings() {
   }
   function restoreBackup() {
     if (!pendingBackup) return;
-    const keys: Record<string, string> = { tasks: todayKey, dayNotes: notesKey, courseProgress: progressKey, dailyQuestions: dailyKey, dsProgress: problemsKey, ledger: ledgerKey, usageReports: usageKey };
-    for (const [field, key] of Object.entries(keys)) if (field in pendingBackup) writeStorage(key, pendingBackup[field]);
-    setMessage('备份已导入，即将刷新页面。'); setTimeout(() => location.reload(), 600);
+    setPendingBackup(null);
+    const result = restoreBackupAtomic(pendingBackup);
+    if (!result.ok) {
+      setMessage(result.message);
+      return;
+    }
+    setMessage('备份已导入，即将刷新页面。');
+    setTimeout(() => location.reload(), 600);
   }
   return <div className="workspace-page"><PageHeader title="同步与数据" subtitle="管理设备连接和本机备份" back="today"/>
     <section className="sync-status"><span className="sync-icon"><CloudOff size={27}/></span><div><h2>{isConfigured() ? '云端凭据已保存' : '本机数据已就绪'}</h2><p>当前修改仍保存在本机，双端自动同步尚未接入。</p></div><span>{isConfigured() ? '待接入' : '已迁移'}</span></section>
     <section className="settings-section"><h2><Link2 size={18}/>云端同步</h2><label>服务地址<input type="url" value={sync.endpoint} placeholder="https://z41sarrebol.cn/study-sync" onChange={event => setSync({ ...sync, endpoint: event.target.value })}/></label><label>访问凭据<input type="password" value={sync.token} placeholder="电脑端 identity token" onChange={event => setSync({ ...sync, token: event.target.value })}/></label><button className="primary-button" onClick={saveSync}>保存云端凭据</button><button className="secondary-button" onClick={testConnection} disabled={testing}>{testing ? '测试中…' : '检查服务状态'}</button></section>
-    <section className="settings-section"><h2><RefreshCw size={18}/>同步偏好</h2><div className="setting-row"><span><strong>手动同步</strong><small>双端同步功能尚未接入</small></span><button disabled>立即同步</button></div><label>记录冲突时<GlassSelect label="记录冲突时" value={settings.conflict} options={[{ value: 'ask', label: '保留两端并让我选择' }, { value: 'newest', label: '采用最近修改的记录' }]} onChange={conflict => setSettings({ ...settings, conflict: conflict as SyncSettings['conflict'] })}/></label><button className="secondary-button" onClick={save}>保存同步偏好</button></section>
+    <section className="settings-section"><h2>同步状态</h2><p className="settings-note">自动同步与冲突处理尚未接入，当前所有数据仅保存在本机；请先通过下方备份功能手动迁移。</p></section>
     <section className="settings-section"><h2><ShieldCheck size={18}/>本机备份</h2><p>备份包含今日事项、课程进度、做题记录、账本和使用报告。笔记目前为内置只读内容，不重复打包。</p><button className="primary-button" onClick={exportData}><Download size={16}/>导出全部数据</button><button className="secondary-button" onClick={() => setImporting(!importing)}>从备份恢复</button>{importing && <input className="backup-file" type="file" accept=".json,application/json" aria-label="选择备份文件" onChange={event => { const file = event.target.files?.[0]; if (file) void importData(file); }}/>}</section>
     {message && <GlassToast message={message} onDismiss={() => setMessage('')}/>}
     {testResult && <GlassToast message={testResult} tone={testResult.startsWith('服务在线') ? 'success' : 'error'} onDismiss={() => setTestResult('')}/>}
